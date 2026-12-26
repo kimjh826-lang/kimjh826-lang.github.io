@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 실전 계산기 5종 — 물타기·손익비·적정수량·복리·양도세</title>
+<meta name="description" content="수수료·슬리피지까지 반영한 무료 주식 실전 계산기 5종. 물타기 평단가, 본전 최소 승률, 손익비, 계좌 리스크 기준 적정 매수 수량, 복리 시뮬레이터, 해외주식 양도세 계산기.">
+<meta property="og:title" content="주식 실전 계산기 5종">
+<meta property="og:description" content="물타기 평단가 · 손익비 · 본전 승률 · 적정 매수 수량 · 복리 · 해외주식 양도세 무료 계산기">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --pos: #dc2626;
+    --neg: #2563eb;
+    --ok: #059669;
+    --warn: #d97706;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 20px 16px 60px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header { text-align: center; padding: 14px 8px 6px; }
+  header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .ad-slot {
+    background: #f1f5f9;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    padding: 10px 4px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--accent); color: #fff; }
+  @media (max-width: 600px) {
+    .tabs { grid-template-columns: repeat(3, 1fr); }
+    .tab { font-size: 12px; padding: 9px 4px; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card h2 { font-size: 18px; font-weight: 700; }
+  .card .sub { font-size: 13px; color: var(--muted); margin-top: -10px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .results {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  @media (max-width: 540px) { .results { grid-template-columns: 1fr; } }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .k { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .v.pos { color: var(--pos); }
+  .kpi .v.neg { color: var(--neg); }
+  .kpi .v.ok { color: var(--ok); }
+  .kpi .v.warn { color: var(--warn); }
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .hidden { display: none; }
+  .chart-wrap { width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .guide {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    font-size: 13px;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guide h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
+  footer { text-align: center; font-size: 12px; color: #94a3b8; padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>주식 실전 계산기 5종</h1>
+    <p>수수료·슬리피지·본전 승률까지 한 번에 — 무료 · 무가입 · 서버 저장 없음</p>
+  </header>
+
+  <!-- ADSENSE / KAKAO ADFIT TOP SLOT -->
+  <div class="ad-slot">광고 영역 (배포 후 애드핏 · 애드센스 코드 삽입 위치)</div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="avg">물타기·평단</button>
+    <button class="tab" data-tab="rr">손익비·승률</button>
+    <button class="tab" data-tab="pos">적정 수량</button>
+    <button class="tab" data-tab="comp">복리 계산</button>
+    <button class="tab" data-tab="tax">해외 양도세</button>
+  </nav>
+
+  <!-- 1. 물타기 · 평단가 -->
+  <section id="tab-avg" class="card">
+    <h2>물타기 · 평단가 계산기</h2>
+    <p class="sub">추가 매수 후 새 평단가와 본전까지 필요한 상승률을 바로 계산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>기존 평균단가 (원)</label><input type="number" id="avg_p1" value="50000" min="0" step="100"></div>
+      <div class="field"><label>기존 보유 수량 (주)</label><input type="number" id="avg_q1" value="20" min="0" step="1"></div>
+      <div class="field"><label>추가 매수가 (원)</label><input type="number" id="avg_p2" value="40000" min="0" step="100"></div>
+      <div class="field"><label>추가 매수 수량 (주)</label><input type="number" id="avg_q2" value="20" min="0" step="1"></div>
+    </div>
+    <div class="results" id="avg_out"></div>
+    <div class="note">팁: 하락 중 무조건 물을 타면 계좌 비중이 과도해집니다. 손절선과 최대 비중을 먼저 정해 두세요.</div>
+  </section>
+
+  <!-- 2. 손익비 · 본전 승률 -->
+  <section id="tab-rr" class="card hidden">
+    <h2>수수료 반영 손익비 · 본전 승률 계산기</h2>
+    <p class="sub">왕복 수수료·세금·슬리피지(기본 0.43%)를 차감한 진짜 손익비를 계산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>진입가 (원)</label><input type="number" id="rr_entry" value="10000" min="1" step="10"></div>
+      <div class="field"><label>목표가 (원)</label><input type="number" id="rr_tp" value="10500" min="1" step="10"></div>
+      <div class="field"><label>손절가 (원)</label><input type="number" id="rr_sl" value="9500" min="1" step="10"></div>
+      <div class="field"><label>왕복 비용+슬리피지 (%)</label><input type="number" id="rr_cost" value="0.43" min="0" step="0.01"></div>
+    </div>
+    <div class="results" id="rr_out"></div>
+    <div class="note">익절을 +3%로 막고 손절을 -5%로 두면 본전 최소 승률이 67%를 넘습니다. 최소 1:1.5 이상을 권장합니다.</div>
+  </section>
+
+  <!-- 3. 계좌 대비 적정 매수 수량 -->
+  <section id="tab-pos" class="card hidden">
+    <h2>계좌 리스크 기준 적정 매수 수량</h2>
+    <p class="sub">손절 시 계좌가 정해진 % 이상 깨지지 않도록 매수 수량을 역산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>총 투자 계좌 (원)</label><input type="number" id="pos_cap" value="2000000" min="0" step="10000"></div>
+      <div class="field"><label>1회 최대 허용 손실 (%)</label><input type="number" id="pos_risk" value="2" min="0.1" max="20" step="0.1"></div>
+      <div class="field"><label>진입가 (원)</label><input type="number" id="pos_entry" value="20000" min="1" step="10"></div>
+      <div class="field"><label>손절가 (원)</label><input type="number" id="pos_sl" value="19000" min="1" step="10"></div>
+    </div>
+    <div class="results" id="pos_out"></div>
+    <div class="note">200만원 계좌에서 1회 손실을 2%(4만원) 이내로 제한하면 연속 5번 손절해도 90% 이상 살아남습니다.</div>
+  </section>
+
+  <!-- 4. 복리 수익 시뮬레이터 -->
+  <section id="tab-comp" class="card hidden">
+    <h2>복리 수익 시뮬레이터</h2>
+    <p class="sub">1회(또는 월간) 평균 수익률을 N회 반복했을 때 자산 성장을 시뮬레이션합니다.</p>
+    <div class="grid">
+      <div class="field"><label>시작 자산 (원)</label><input type="number" id="cp_start" value="2000000" min="0" step="100000"></div>
+      <div class="field"><label>회당 평균 수익률 (%)</label><input type="number" id="cp_rate" value="1.5" step="0.1"></div>
+      <div class="field"><label>반복 횟수 (회)</label><input type="number" id="cp_n" value="20" min="1" max="300" step="1"></div>
+      <div class="field"><label>회당 왕복 비용 (%)</label><input type="number" id="cp_cost" value="0.43" min="0" step="0.01"></div>
+    </div>
+    <div class="results" id="cp_out"></div>
+    <div class="chart-wrap"><svg id="cp_chart" viewBox="0 0 680 180" width="100%" height="180"></svg></div>
+    <div class="note">복리는 평균 수익률이 비용을 넘을 때만 작동합니다. 손실 횟수와 비용을 함께 감안해 보수적으로 테스트하세요.</div>
+  </section>
+
+  <!-- 5. 해외주식 양도세 계산기 -->
+  <section id="tab-tax" class="card hidden">
+    <h2>해외주식 양도소득세 계산기</h2>
+    <p class="sub">연간 실현 손익 합산 후 250만원 기본공제 및 22%(지방세 포함) 세액을 계산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>연간 총 실현 이익 (원)</label><input type="number" id="tx_gain" value="8000000" min="0" step="100000"></div>
+      <div class="field"><label>연간 총 실현 손실 (원)</label><input type="number" id="tx_loss" value="1500000" min="0" step="100000"></div>
+      <div class="field"><label>기본공제액 (원)</label><input type="number" id="tx_ded" value="2500000" min="0" step="100000"></div>
+      <div class="field"><label>세율 (국세+지방세 %)</label><input type="number" id="tx_rate" value="22" min="0" max="50" step="0.1"></div>
+    </div>
+    <div class="results" id="tx_out"></div>
+    <div class="note">결제일(체결일+2~3영업일) 기준으로 연도가 갈리므로 연말 손익 통산 시 마감일을 미리 확인하세요.</div>
+  </section>
+
+  <!-- ADSENSE / KAKAO ADFIT BOTTOM SLOT -->
+  <div class="ad-slot">광고 영역 (배포 후 애드핏 · 애드센스 코드 삽입 위치)</div>
+
+  <section class="guide">
+    <h3>계산기 활용 팁</h3>
+    <p>• 모든 계산은 브라우저 안에서만 처리되며 어떤 입력 값도 외부 서버에 저장되지 않습니다.</p>
+    <p>• 국내 주식 단기 매매 기본 비용(0.43%)은 거래세·수수료·보수적 슬리피지를 반영한 참고값이며 증권사별 실제 비용으로 수정 가능합니다.</p>
+    <p>• 본 도구는 투자 판단을 돕는 단순 계산 보조 도구이며 투자 수익을 보장하지 않습니다.</p>
+  </section>
+
+  <footer>주식 실전 계산기 5종 · 무료 웹 도구</footer>
+</div>
+
+<script>
+const fmt = (n) => Math.round(n).toLocaleString("ko-KR");
+const kpi = (k, v, cls="") => `<div class="kpi"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
+
+function calcAvg() {
+  const p1 = +avg_p1.value || 0, q1 = +avg_q1.value || 0;
+  const p2 = +avg_p2.value || 0, q2 = +avg_q2.value || 0;
+  const tq = q1 + q2, tot = p1 * q1 + p2 * q2;
+  const avg = tq > 0 ? tot / tq : 0;
+  const need = p2 > 0 ? (avg / p2 - 1) * 100 : 0;
+  avg_out.innerHTML =
+    kpi("새 평균단가", `${fmt(avg)}원`, "ok") +
+    kpi("총 보유 수량", `${fmt(tq)}주`) +
+    kpi("총 투자금액", `${fmt(tot)}원`) +
+    kpi("추가매수가 대비 본전 상승률", `${need >= 0 ? "+" : ""}${need.toFixed(2)}%`, need > 0 ? "pos" : "neg");
+}
+
+function calcRR() {
+  const e = +rr_entry.value || 0, tp = +rr_tp.value || 0, sl = +rr_sl.value || 0, c = +rr_cost.value || 0;
+  if (e <= 0) return;
+  const gp = (tp / e - 1) * 100 - c;
+  const gl = (1 - sl / e) * 100 + c;
+  const rr = gl > 0 ? gp / gl : 0;
+  const be = (gp + gl) > 0 ? (gl / (gp + gl)) * 100 : 100;
+  rr_out.innerHTML =
+    kpi("비용 차감 순수익률", `${gp >= 0 ? "+" : ""}${gp.toFixed(2)}%`, gp >= 0 ? "pos" : "neg") +
+    kpi("비용 포함 순손실률", `-${gl.toFixed(2)}%`, "neg") +
+    kpi("실질 손익비 (R:R)", `1 : ${rr.toFixed(2)}`, rr >= 1.5 ? "ok" : "warn") +
+    kpi("본전 최소 승률", `${Math.min(100, Math.max(0, be)).toFixed(1)}%`, be <= 45 ? "ok" : "warn");
+}
+
+function calcPos() {
+  const cap = +pos_cap.value || 0, riskPct = +pos_risk.value || 0;
+  const e = +pos_entry.value || 0, sl = +pos_sl.value || 0;
+  const maxLoss = cap * (riskPct / 100);
+  const perShare = Math.max(1, e - sl);
+  const qty = Math.floor(maxLoss / perShare);
+  const amt = qty * e;
+  const w = cap > 0 ? (amt / cap) * 100 : 0;
+  pos_out.innerHTML =
+    kpi("적정 매수 수량", `${fmt(qty)}주`, "ok") +
+    kpi("예상 투자금액", `${fmt(amt)}원`) +
+    kpi("계좌 비중", `${w.toFixed(1)}%`, w > 100 ? "warn" : "") +
+    kpi("손절 시 최대 손실", `-${fmt(qty * perShare)}원`, "neg");
+}
+
+function calcComp() {
+  const s = +cp_start.value || 0, r = +cp_rate.value || 0, n = Math.min(300, Math.max(1, Math.floor(+cp_n.value || 1))), c = +cp_cost.value || 0;
+  const net = (r - c) / 100;
+  const pts = [s];
+  let cur = s;
+  for (let i = 0; i < n; i++) { cur = cur * (1 + net); pts.push(cur); }
+  const profit = cur - s;
+  const pct = s > 0 ? (cur / s - 1) * 100 : 0;
+  const mult = s > 0 ? cur / s : 0;
+  cp_out.innerHTML =
+    kpi("최종 예상 자산", `${fmt(cur)}원`, profit >= 0 ? "pos" : "neg") +
+    kpi("누적 수익금", `${profit >= 0 ? "+" : ""}${fmt(profit)}원`, profit >= 0 ? "pos" : "neg") +
+    kpi("누적 수익률", `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`) +
+    kpi("원금 대비 배수", `${mult.toFixed(2)}배`, mult >= 1 ? "ok" : "neg");
+
+  const W = 680, H = 180, P = 18;
+  const mn = Math.min(...pts), mx = Math.max(...pts), rng = Math.max(1, mx - mn);
+  const d = pts.map((v, i) => {
+    const x = P + (i / n) * (W - P * 2);
+    const y = H - P - ((v - mn) / rng) * (H - P * 2);
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  cp_chart.innerHTML =
+    `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<text x="${P}" y="14" font-size="11" fill="#64748b">최고 ${fmt(mx)}원</text>` +
+    `<text x="${P}" y="${H - 4}" font-size="11" fill="#64748b">최저 ${fmt(mn)}원</text>`;
+}
+
+function calcTax() {
+  const g = +tx_gain.value || 0, l = +tx_loss.value || 0, d = +tx_ded.value || 0, rate = +tx_rate.value || 0;
+  const net = g - l;
+  const base = Math.max(0, net - d);
+  const tax = base * (rate / 100);
+  const after = net - tax;
+  tx_out.innerHTML =
+    kpi("연간 순수익 (통산 후)", `${fmt(net)}원`, net >= 0 ? "pos" : "neg") +
+    kpi("과세표준", `${fmt(base)}원`) +
+    kpi("예상 양도소득세", `${fmt(tax)}원`, tax > 0 ? "warn" : "ok") +
+    kpi("세후 실수령 순수익", `${fmt(after)}원`, after >= 0 ? "ok" : "neg");
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["avg","rr","pos","comp","tax"].forEach(id => {
+      document.getElementById("tab-" + id).classList.toggle("hidden", id !== btn.dataset.tab);
+    });
+  });
+});
+
+["avg_p1","avg_q1","avg_p2","avg_q2"].forEach(id => document.getElementById(id).addEventListener("input", calcAvg));
+["rr_entry","rr_tp","rr_sl","rr_cost"].forEach(id => document.getElementById(id).addEventListener("input", calcRR));
+["pos_cap","pos_risk","pos_entry","pos_sl"].forEach(id => document.getElementById(id).addEventListener("input", calcPos));
+["cp_start","cp_rate","cp_n","cp_cost"].forEach(id => document.getElementById(id).addEventListener("input", calcComp));
+["tx_gain","tx_loss","tx_ded","tx_rate"].forEach(id => document.getElementById(id).addEventListener("input", calcTax));
+
+calcAvg(); calcRR(); calcPos(); calcComp(); calcTax();
+</script>
+</body>
+</html>
