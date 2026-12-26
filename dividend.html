@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배당금 · 미국 ETF · 은퇴(FIRE) 계산기</title>
+<meta name="description" content="세후 월 배당금 계산기, 미국 배당 ETF(SCHD 등) 적립식 복리 시뮬레이터, 4% 룰 기반 은퇴 목표 자산(FIRE) 계산기.">
+<meta property="og:title" content="배당금 · 미국 ETF · 은퇴(FIRE) 계산기">
+<meta property="og:description" content="배당소득세 15%(미국)·15.4%(국내) 차감 세후 월 배당금과 은퇴 목표 자산을 바로 계산">
+<meta property="og:type" content="website">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703"
+     crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#f6f8fb; --surface:#fff; --ink:#111827; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --accent-soft:#eff6ff; --pos:#dc2626; --ok:#059669; --warn:#d97706; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:16px 16px 60px; }
+  .wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .site-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 10px; }
+  .site-nav a { text-decoration:none; font-size:13px; font-weight:700; color:var(--muted); padding:6px 14px; border-radius:999px; }
+  .site-nav a.on { background:var(--ink); color:#fff; }
+  header { text-align:center; padding:8px 8px 4px; }
+  header h1 { font-size:25px; font-weight:800; letter-spacing:-0.02em; }
+  header p { color:var(--muted); font-size:14px; margin-top:6px; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--surface); padding:6px; border-radius:14px; border:1px solid var(--line); }
+  .tab { border:0; background:transparent; padding:10px 6px; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tab.active { background:var(--accent); color:#fff; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; gap:16px; }
+  .card h2 { font-size:18px; font-weight:700; }
+  .sub { font-size:13px; color:var(--muted); margin-top:-10px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  @media (max-width:540px) { .grid { grid-template-columns:1fr; } }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:12px; font-weight:600; color:var(--muted); }
+  .field input, .field select { width:100%; padding:11px 12px; font-size:15px; font-weight:600; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); outline:none; }
+  .field input:focus, .field select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .results { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; background:var(--bg); border-radius:12px; padding:14px; }
+  @media (max-width:540px) { .results { grid-template-columns:1fr; } }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:20px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi .v.ok { color:var(--ok); }
+  .kpi .v.warn { color:var(--warn); }
+  .kpi .v.pos { color:var(--pos); }
+  .chart-wrap { width:100%; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .note { font-size:12px; color:var(--muted); background:var(--accent-soft); border-radius:10px; padding:10px 12px; }
+  .hidden { display:none; }
+  .guide { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; font-size:13.5px; color:#334155; display:flex; flex-direction:column; gap:12px; }
+  .guide h3 { font-size:16px; font-weight:800; color:var(--ink); }
+  .guide h4 { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+  .formula { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; background:var(--bg); border-radius:8px; padding:7px 10px; color:#0f172a; }
+  footer { text-align:center; font-size:12px; color:#94a3b8; padding-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+    <a href="index.html">주식 계산기</a>
+    <a href="salary.html">연봉·퇴직금</a>
+    <a href="dividend.html" class="on">배당·은퇴</a>
+  </nav>
+
+  <header>
+    <h1>배당금 · 미국 ETF · 은퇴(FIRE) 계산기</h1>
+    <p>세후 월 배당 현금흐름과 적립식 재투자 복리를 한눈에 계산하세요</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="div">세후 월 배당금</button>
+    <button class="tab" data-tab="drip">배당 재투자 복리</button>
+    <button class="tab" data-tab="fire">은퇴(FIRE) 목표</button>
+  </nav>
+
+  <section id="tab-div" class="card">
+    <h2>세후 월 배당금 계산기</h2>
+    <p class="sub">국내(15.4%) 또는 미국(15%) 배당소득세를 차감한 실제 월 배당금을 계산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>투자 원금 (원)</label><input type="number" id="d_cap" value="100000000" min="0" step="1000000"></div>
+      <div class="field"><label>연 배당률 (%)</label><input type="number" id="d_yield" value="3.8" min="0" max="50" step="0.1"></div>
+      <div class="field"><label>배당소득세율</label>
+        <select id="d_tax">
+          <option value="15.4">국내 주식/ETF (15.4%)</option>
+          <option value="15" selected>미국 주식/ETF (15%)</option>
+          <option value="0">비과세 / ISA 참고 (0%)</option>
+        </select>
+      </div>
+      <div class="field"><label>목표 월 배당금 (원)</label><input type="number" id="d_goal" value="1000000" min="0" step="100000"></div>
+    </div>
+    <div class="results" id="d_out"></div>
+    <div class="note">연간 금융소득(이자+배당)이 2,000만원을 초과하면 금융소득종합과세 대상이 될 수 있습니다.</div>
+  </section>
+
+  <section id="tab-drip" class="card hidden">
+    <h2>미국 배당 ETF 적립식 복리 (DRIP)</h2>
+    <p class="sub">매달 추가 적립 + 세후 배당 재투자 + 주가 성장률을 반영한 장기 자산 시뮬레이터입니다.</p>
+    <div class="grid">
+      <div class="field"><label>초기 투자금 (원)</label><input type="number" id="r_init" value="10000000" min="0" step="1000000"></div>
+      <div class="field"><label>월 추가 적립금 (원)</label><input type="number" id="r_mon" value="1000000" min="0" step="100000"></div>
+      <div class="field"><label>연 주가상승률 + 배당률 (세후 %)</label><input type="number" id="r_rate" value="8.5" step="0.1"></div>
+      <div class="field"><label>투자 기간 (년)</label><input type="number" id="r_yrs" value="15" min="1" max="50" step="1"></div>
+    </div>
+    <div class="results" id="r_out"></div>
+    <div class="chart-wrap"><svg id="r_chart" viewBox="0 0 680 180" width="100%" height="180"></svg></div>
+    <div class="note">과거 SCHD·S&P500 등의 장기 수익률은 미래 수익을 보장하지 않으며 환율 변동과 세금을 함께 감안하세요.</div>
+  </section>
+
+  <section id="tab-fire" class="card hidden">
+    <h2>은퇴(FIRE) 목표 자산 계산기</h2>
+    <p class="sub">원하는 월 생활비와 안전 인출률(기본 4% 룰)로 필요한 총 은퇴 자산을 역산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>희망 월 생활비 (원)</label><input type="number" id="f_mon" value="3000000" min="0" step="100000"></div>
+      <div class="field"><label>안전 인출률 (연 %, 4% 룰)</label><input type="number" id="f_swr" value="4" min="1" max="10" step="0.1"></div>
+      <div class="field"><label>현재 보유 자산 (원)</label><input type="number" id="f_cur" value="30000000" min="0" step="1000000"></div>
+      <div class="field"><label>월 저축·투자액 (원)</label><input type="number" id="f_save" value="1500000" min="0" step="100000"></div>
+    </div>
+    <div class="results" id="f_out"></div>
+    <div class="note">은퇴 기간 중 물가상승률(인플레이션)과 국민연금·건강보험료를 반영해 보수적으로 잡는 것이 안전합니다.</div>
+  </section>
+
+  <section class="guide">
+    <h3>배당·은퇴 핵심 공식 가이드</h3>
+    <div>
+      <h4>1. 세후 월 배당금 공식</h4>
+      <div class="formula">세후 월 배당금 = 투자 원금 × (연 배당률 ÷ 100) × (1 - 세율 ÷ 100) ÷ 12</div>
+      <p>예를 들어 1억원을 연 3.8% 배당 ETF에 투자(미국 15% 원천징수)하면 연 세후 약 323만원, 월 평균 약 <b>269,000원</b>의 현금흐름이 생깁니다.</p>
+    </div>
+    <div>
+      <h4>2. 4% 룰 (은퇴 목표 자산)</h4>
+      <div class="formula">은퇴 목표 자산 = 희망 월 생활비 × 12 ÷ (안전 인출률 ÷ 100) = 연 생활비 × 25</div>
+      <p>월 300만원(연 3,600만원)이 필요하다면 4% 인출 기준 목표 자산은 <b>9억원</b>입니다.</p>
+    </div>
+    <p>• 모든 계산은 브라우저 내에서만 처리되며 외부 서버에 저장되지 않습니다. 본 도구는 무료 참고용이며 투자 수익을 보장하지 않습니다.</p>
+    <p>• 서비스 운영을 위해 Google AdSense 등 제3자 광고가 쿠키를 사용할 수 있습니다.</p>
+  </section>
+
+  <footer>배당금·은퇴(FIRE) 계산기 · © 2026 Stock-calc · 브라우저 로컬 처리</footer>
+</div>
+
+<script>
+const fmt = (n) => Math.round(n).toLocaleString("ko-KR");
+const kpi = (k, v, cls="") => `<div class="kpi"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
+
+function calcDiv() {
+  const cap = +d_cap.value || 0, yld = (+d_yield.value || 0) / 100, tax = (+d_tax.value || 0) / 100, goal = +d_goal.value || 0;
+  const grossYr = cap * yld;
+  const netYr = grossYr * (1 - tax);
+  const netMon = netYr / 12;
+  const needCap = (yld * (1 - tax)) > 0 ? (goal * 12) / (yld * (1 - tax)) : 0;
+  d_out.innerHTML =
+    kpi("세후 월 평균 배당금", `${fmt(netMon)}원`, "ok") +
+    kpi("세후 연 배당금", `${fmt(netYr)}원`) +
+    kpi("연간 예상 배당세", `-${fmt(grossYr - netYr)}원`, "warn") +
+    kpi("목표 달성 필요 원금", `${fmt(needCap)}원`);
+}
+
+function calcDrip() {
+  const init = +r_init.value || 0, mon = +r_mon.value || 0, yrRate = (+r_rate.value || 0) / 100;
+  const yrs = Math.min(50, Math.max(1, Math.floor(+r_yrs.value || 1)));
+  const mRate = Math.pow(1 + yrRate, 1 / 12) - 1;
+  let cur = init, inv = init;
+  const pts = [cur];
+  for (let m = 1; m <= yrs * 12; m++) {
+    cur = cur * (1 + mRate) + mon;
+    inv += mon;
+    if (m % 12 === 0) pts.push(cur);
+  }
+  const profit = cur - inv;
+  r_out.innerHTML =
+    kpi(`${yrs}년 후 예상 자산`, `${fmt(cur)}원`, "ok") +
+    kpi("총 납입 원금", `${fmt(inv)}원`) +
+    kpi("복리 수익금", `${fmt(profit)}원`, "pos") +
+    kpi("원금 대비 배수", `${(inv > 0 ? cur / inv : 0).toFixed(2)}배`);
+
+  const W = 680, H = 180, P = 18;
+  const mn = 0, mx = Math.max(1, ...pts);
+  const d = pts.map((v, i) => {
+    const x = P + (i / yrs) * (W - P * 2);
+    const y = H - P - ((v - mn) / mx) * (H - P * 2);
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  r_chart.innerHTML =
+    `<path d="${d}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<text x="${P}" y="14" font-size="11" fill="#64748b">최종 ${fmt(cur)}원</text>`;
+}
+
+function calcFire() {
+  const mon = +f_mon.value || 0, swr = (+f_swr.value || 4) / 100, cur = +f_cur.value || 0, save = +f_save.value || 0;
+  const target = swr > 0 ? (mon * 12) / swr : 0;
+  const remain = Math.max(0, target - cur);
+  let bal = cur, mos = 0;
+  const mRate = Math.pow(1.07, 1 / 12) - 1;
+  while (bal < target && mos < 600) { bal = bal * (1 + mRate) + save; mos++; }
+  f_out.innerHTML =
+    kpi("은퇴 목표 자산", `${fmt(target)}원`, "ok") +
+    kpi("부족 금액", `${fmt(remain)}원`, remain > 0 ? "warn" : "ok") +
+    kpi("달성 예상 (연 7% 복리)", mos < 600 ? `약 ${(mos / 12).toFixed(1)}년` : "50년+", "ok") +
+    kpi("현재 달성률", `${(target > 0 ? Math.min(100, cur / target * 100) : 0).toFixed(1)}%`);
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["div","drip","fire"].forEach(id => document.getElementById("tab-" + id).classList.toggle("hidden", id !== btn.dataset.tab));
+  });
+});
+
+["d_cap","d_yield","d_tax","d_goal"].forEach(id => document.getElementById(id).addEventListener("input", calcDiv));
+["r_init","r_mon","r_rate","r_yrs"].forEach(id => document.getElementById(id).addEventListener("input", calcDrip));
+["f_mon","f_swr","f_cur","f_save"].forEach(id => document.getElementById(id).addEventListener("input", calcFire));
+calcDiv(); calcDrip(); calcFire();
+</script>
+</body>
+</html>

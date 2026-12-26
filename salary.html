@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연봉 실수령액 · 퇴직금 · 실업급여 계산기 (2026 참고)</title>
+<meta name="description" content="2026년 참고 4대보험·근로소득세 반영 연봉 실수령액 계산기, 1일 평균임금 기준 퇴직금 계산기, 고용보험 실업급여 모의 계산기.">
+<meta property="og:title" content="연봉 실수령액 · 퇴직금 · 실업급여 계산기">
+<meta property="og:description" content="무료 · 무가입 · 브라우저 로컬 계산 — 월 실수령액, 퇴직금, 실업급여 한 번에 확인">
+<meta property="og:type" content="website">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703"
+     crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#f6f8fb; --surface:#fff; --ink:#111827; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --accent-soft:#eff6ff; --pos:#dc2626; --ok:#059669; --warn:#d97706; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:16px 16px 60px; }
+  .wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .site-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 10px; }
+  .site-nav a { text-decoration:none; font-size:13px; font-weight:700; color:var(--muted); padding:6px 14px; border-radius:999px; }
+  .site-nav a.on { background:var(--ink); color:#fff; }
+  header { text-align:center; padding:8px 8px 4px; }
+  header h1 { font-size:25px; font-weight:800; letter-spacing:-0.02em; }
+  header p { color:var(--muted); font-size:14px; margin-top:6px; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--surface); padding:6px; border-radius:14px; border:1px solid var(--line); }
+  .tab { border:0; background:transparent; padding:10px 6px; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tab.active { background:var(--accent); color:#fff; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; gap:16px; }
+  .card h2 { font-size:18px; font-weight:700; }
+  .sub { font-size:13px; color:var(--muted); margin-top:-10px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  @media (max-width:540px) { .grid { grid-template-columns:1fr; } }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:12px; font-weight:600; color:var(--muted); }
+  .field input, .field select { width:100%; padding:11px 12px; font-size:15px; font-weight:600; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); outline:none; }
+  .field input:focus, .field select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .results { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; background:var(--bg); border-radius:12px; padding:14px; }
+  @media (max-width:540px) { .results { grid-template-columns:1fr; } }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:20px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi .v.ok { color:var(--ok); }
+  .kpi .v.warn { color:var(--warn); }
+  .kpi .v.pos { color:var(--pos); }
+  .note { font-size:12px; color:var(--muted); background:var(--accent-soft); border-radius:10px; padding:10px 12px; }
+  .hidden { display:none; }
+  .guide { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; font-size:13.5px; color:#334155; display:flex; flex-direction:column; gap:12px; }
+  .guide h3 { font-size:16px; font-weight:800; color:var(--ink); }
+  .guide h4 { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+  .formula { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; background:var(--bg); border-radius:8px; padding:7px 10px; color:#0f172a; }
+  .mini-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .mini-tbl th, .mini-tbl td { border:1px solid var(--line); padding:7px 8px; text-align:center; }
+  .mini-tbl th { background:var(--bg); font-weight:700; color:var(--ink); }
+  footer { text-align:center; font-size:12px; color:#94a3b8; padding-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+    <a href="index.html">주식 계산기</a>
+    <a href="salary.html" class="on">연봉·퇴직금</a>
+    <a href="dividend.html">배당·은퇴</a>
+  </nav>
+
+  <header>
+    <h1>연봉 실수령액 · 퇴직금 · 실업급여</h1>
+    <p>4대보험·세금 공제 후 예상 월급과 퇴직·이직 자금을 바로 계산해 보세요</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="sal">연봉 실수령액</button>
+    <button class="tab" data-tab="sev">퇴직금 계산기</button>
+    <button class="tab" data-tab="ui">실업급여 계산기</button>
+  </nav>
+
+  <section id="tab-sal" class="card">
+    <h2>연봉 실수령액 계산기 (2026 간이 참고)</h2>
+    <p class="sub">비과세 식대와 부양가족 수를 반영한 월 예상 공제액 및 실수령액입니다.</p>
+    <div class="grid">
+      <div class="field"><label>세전 연봉 (원)</label><input type="number" id="s_year" value="50000000" min="0" step="1000000"></div>
+      <div class="field"><label>월 비과세액 (식대 등, 원)</label><input type="number" id="s_ntax" value="200000" min="0" step="10000"></div>
+      <div class="field"><label>부양가족 수 (본인 포함)</label><input type="number" id="s_fam" value="1" min="1" max="10" step="1"></div>
+      <div class="field"><label>국민연금 요율 (%)</label><input type="number" id="s_np" value="4.75" min="0" max="10" step="0.05"></div>
+    </div>
+    <div class="results" id="s_out"></div>
+    <div class="note">참고치입니다. 실제 원천징수액은 국세청 간이세액표·상여금·연말정산 및 연도별 보험요율 변동에 따라 달라질 수 있습니다.</div>
+  </section>
+
+  <section id="tab-sev" class="card hidden">
+    <h2>퇴직금 계산기</h2>
+    <p class="sub">퇴직 전 3개월 평균 월급과 근속일수를 기준으로 예상 세전 퇴직금을 계산합니다.</p>
+    <div class="grid">
+      <div class="field"><label>세전 월 평균급여 (원)</label><input type="number" id="v_pay" value="4000000" min="0" step="100000"></div>
+      <div class="field"><label>재직 일수 (1년 = 365일)</label><input type="number" id="v_days" value="1095" min="0" step="30"></div>
+      <div class="field"><label>연간 상여금 중 3개월분 (원)</label><input type="number" id="v_bonus" value="0" min="0" step="100000"></div>
+      <div class="field"><label>연차수당 3개월분 (원)</label><input type="number" id="v_leave" value="0" min="0" step="10000"></div>
+    </div>
+    <div class="results" id="v_out"></div>
+    <div class="note">계속근로기간 1년 이상, 주당 소정근로시간 15시간 이상인 경우 지급 대상입니다. 실제 수령 시 퇴직소득세가 별도 공제됩니다.</div>
+  </section>
+
+  <section id="tab-ui" class="card hidden">
+    <h2>실업급여 모의 계산기</h2>
+    <p class="sub">나이, 고용보험 가입기간, 월 평균임금으로 예상 1일 구직급여와 총액을 확인합니다.</p>
+    <div class="grid">
+      <div class="field"><label>세전 월 평균급여 (원)</label><input type="number" id="u_pay" value="3500000" min="0" step="100000"></div>
+      <div class="field"><label>고용보험 가입기간</label>
+        <select id="u_term">
+          <option value="0">1년 미만</option>
+          <option value="1" selected>1년 ~ 3년 미만</option>
+          <option value="2">3년 ~ 5년 미만</option>
+          <option value="3">5년 ~ 10년 미만</option>
+          <option value="4">10년 이상</option>
+        </select>
+      </div>
+      <div class="field"><label>퇴사 시 만 나이</label>
+        <select id="u_age">
+          <option value="u50" selected>50세 미만</option>
+          <option value="o50">50세 이상 / 장애인</option>
+        </select>
+      </div>
+      <div class="field"><label>1일 상한액 참고 (원)</label><input type="number" id="u_cap" value="66000" min="50000" step="1000"></div>
+    </div>
+    <div class="results" id="u_out"></div>
+    <div class="note">하한액·상한액은 매년 최저임금 및 고시 기준에 따라 달라지며, 정확한 수급 자격과 금액은 고용24에서 확인하세요.</div>
+  </section>
+
+  <section class="guide">
+    <h3>핵심 공식 · 참고 가이드</h3>
+    <div>
+      <h4>1. 퇴직금 공식</h4>
+      <div class="formula">예상 퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</div>
+      <p>1일 평균임금은 퇴직 전 3개월간 지급된 급여 총액(상여·연차수당 3/12 가산 포함)을 해당 3개월의 총 일수로 나눠 계산합니다.</p>
+    </div>
+    <div>
+      <h4>2. 실업급여 소정급여일수 참고표</h4>
+      <table class="mini-tbl">
+        <thead><tr><th>연령</th><th>1년 미만</th><th>1~3년</th><th>3~5년</th><th>5~10년</th><th>10년+</th></tr></thead>
+        <tbody>
+          <tr><td>50세 미만</td><td>120일</td><td>150일</td><td>180일</td><td>210일</td><td>240일</td></tr>
+          <tr><td>50세 이상</td><td>120일</td><td>180일</td><td>210일</td><td>240일</td><td>270일</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>• 본 계산기는 무료 참고 도구이며 입력 정보는 브라우저 내에서만 처리되고 서버에 저장되지 않습니다.</p>
+    <p>• 무료 운영을 위해 Google AdSense 등 제3자 광고가 쿠키를 사용할 수 있습니다. 정확한 세무·급여 산정은 국세청·고용24 공지를 확인하세요.</p>
+  </section>
+
+  <footer>연봉·퇴직금·실업급여 계산기 · © 2026 Stock-calc · 브라우저 로컬 처리</footer>
+</div>
+
+<script>
+const fmt = (n) => Math.round(n).toLocaleString("ko-KR");
+const kpi = (k, v, cls="") => `<div class="kpi"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
+
+function calcSal() {
+  const yr = +s_year.value || 0, ntax = +s_ntax.value || 0, fam = Math.max(1, +s_fam.value || 1);
+  const npRate = (+s_np.value || 0) / 100;
+  const mon = yr / 12;
+  const taxable = Math.max(0, mon - ntax);
+  const np = Math.min(taxable, 6170000) * npRate;
+  const hi = taxable * 0.03545;
+  const ltc = hi * 0.1295;
+  const ei = taxable * 0.009;
+  const adj = Math.max(0, taxable - (fam - 1) * 150000);
+  let it = 0;
+  if (adj > 1060000) {
+    if (adj <= 2500000) it = (adj - 1060000) * 0.04;
+    else if (adj <= 4500000) it = 57600 + (adj - 2500000) * 0.10;
+    else if (adj <= 8000000) it = 257600 + (adj - 4500000) * 0.18;
+    else it = 887600 + (adj - 8000000) * 0.28;
+  }
+  const lit = it * 0.1;
+  const totDed = np + hi + ltc + ei + it + lit;
+  const net = Math.max(0, mon - totDed);
+  s_out.innerHTML =
+    kpi("예상 월 실수령액", `${fmt(net)}원`, "ok") +
+    kpi("월 예상 총 공제액", `-${fmt(totDed)}원`, "warn") +
+    kpi("4대보험 합계", `${fmt(np + hi + ltc + ei)}원`) +
+    kpi("소득세 + 지방소득세", `${fmt(it + lit)}원`);
+}
+
+function calcSev() {
+  const pay = +v_pay.value || 0, days = +v_days.value || 0;
+  const bonus = +v_bonus.value || 0, leave = +v_leave.value || 0;
+  const total3m = pay * 3 + bonus + leave;
+  const avgDay = total3m / 90;
+  const sev = days >= 365 ? avgDay * 30 * (days / 365) : 0;
+  v_out.innerHTML =
+    kpi("예상 세전 퇴직금", `${fmt(sev)}원`, days >= 365 ? "ok" : "warn") +
+    kpi("1일 평균임금", `${fmt(avgDay)}원`) +
+    kpi("인정 근속연수", `${(days / 365).toFixed(2)}년`) +
+    kpi("지급 요건", days >= 365 ? "충족 (1년+)" : "미충족 (1년 미만)", days >= 365 ? "ok" : "pos");
+}
+
+function calcUI() {
+  const pay = +u_pay.value || 0, term = +u_term.value, age = u_age.value, cap = +u_cap.value || 66000;
+  const daysTbl = { u50:[120,150,180,210,240], o50:[120,180,210,240,270] };
+  const days = daysTbl[age][term];
+  const rawDay = (pay / 30) * 0.6;
+  const floor = 64192;
+  const dayAmt = Math.min(cap, Math.max(floor, rawDay));
+  const total = dayAmt * days;
+  u_out.innerHTML =
+    kpi("예상 총 실업급여", `${fmt(total)}원`, "ok") +
+    kpi("예상 1일 구직급여", `${fmt(dayAmt)}원`) +
+    kpi("소정급여일수", `${days}일`) +
+    kpi("월 환산 (30일 기준)", `${fmt(dayAmt * 30)}원`);
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["sal","sev","ui"].forEach(id => document.getElementById("tab-" + id).classList.toggle("hidden", id !== btn.dataset.tab));
+  });
+});
+
+["s_year","s_ntax","s_fam","s_np"].forEach(id => document.getElementById(id).addEventListener("input", calcSal));
+["v_pay","v_days","v_bonus","v_leave"].forEach(id => document.getElementById(id).addEventListener("input", calcSev));
+["u_pay","u_term","u_age","u_cap"].forEach(id => document.getElementById(id).addEventListener("input", calcUI));
+calcSal(); calcSev(); calcUI();
+</script>
+</body>
+</html>

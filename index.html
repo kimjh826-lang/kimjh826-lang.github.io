@@ -36,6 +36,9 @@
     padding: 20px 16px 60px;
   }
   .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .site-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 10px; }
+  .site-nav a { text-decoration:none; font-size:13px; font-weight:700; color:var(--muted); padding:6px 14px; border-radius:999px; }
+  .site-nav a.on { background:var(--ink); color:#fff; }
   header { text-align: center; padding: 14px 8px 6px; }
   header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
   header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
@@ -170,6 +173,11 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="site-nav">
+    <a href="index.html" class="on">주식 계산기</a>
+    <a href="salary.html">연봉·퇴직금</a>
+    <a href="dividend.html">배당·은퇴</a>
+  </nav>
   <header>
     <h1>주식 실전 계산기 5종</h1>
     <p>수수료·슬리피지·본전 승률까지 한 번에 — 무료 · 무가입 · 서버 저장 없음</p>
