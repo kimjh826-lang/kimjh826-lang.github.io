@@ -129,15 +129,41 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 18px 20px;
-    font-size: 13px;
+    padding: 20px;
+    font-size: 13.5px;
     color: #334155;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 14px;
   }
-  .guide h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
-  footer { text-align: center; font-size: 12px; color: #94a3b8; padding-top: 8px; }
+  .guide h3 { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .guide h4 { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .guide-item {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .guide-item:first-of-type { border-top: 0; padding-top: 0; }
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: #0f172a;
+    overflow-x: auto;
+  }
+  .mini-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--line);
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .mini-tbl th { background: var(--bg); font-weight: 700; color: var(--ink); }
+  .faq-q { font-weight: 700; color: var(--ink); margin-top: 6px; }
+  footer { text-align: center; font-size: 12px; color: #94a3b8; padding-top: 8px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -233,13 +259,70 @@
   <div class="ad-slot" style="display:none"></div>
 
   <section class="guide">
-    <h3>계산기 활용 팁</h3>
-    <p>• 모든 계산은 브라우저 안에서만 처리되며 어떤 입력 값도 외부 서버에 저장되지 않습니다.</p>
-    <p>• 국내 주식 단기 매매 기본 비용(0.43%)은 거래세·수수료·보수적 슬리피지를 반영한 참고값이며 증권사별 실제 비용으로 수정 가능합니다.</p>
-    <p>• 본 도구는 투자 판단을 돕는 단순 계산 보조 도구이며 투자 수익을 보장하지 않습니다.</p>
+    <h3>계산기별 사용법 · 핵심 공식 가이드</h3>
+
+    <div class="guide-item">
+      <h4>1. 물타기 · 평균단가 계산기</h4>
+      <div class="formula">새 평단가 = (기존 단가 × 기존 수량 + 추가 단가 × 추가 수량) ÷ 총 수량</div>
+      <p>예를 들어 50,000원에 20주 보유한 상태에서 40,000원에 20주를 추가 매수하면 새 평단가는 45,000원이 됩니다. 하지만 현재가(40,000원) 기준으로 본전에 도달하려면 <b>+12.5%</b> 반등이 필요합니다. 하락 폭이 클수록 회복에 필요한 상승률이 가파르게 커집니다(-50% 손실 시 본전은 +100% 상승 필요).</p>
+    </div>
+
+    <div class="guide-item">
+      <h4>2. 수수료·슬리피지 반영 손익비 & 본전 최소 승률</h4>
+      <div class="formula">본전 최소 승률(%) = 순손실률 ÷ (순수익률 + 순손실률) × 100</div>
+      <p>국내 주식 단타·종가배팅은 증권거래세·수수료·호가 슬리피지까지 왕복 약 <b>0.43%</b> 내외를 보수적으로 반영해야 실제 수익과 가깝습니다. 목표 익절을 좁게 막고 손절을 넓게 두면 필요한 승률이 급격히 높아집니다.</p>
+      <table class="mini-tbl">
+        <thead><tr><th>목표 익절</th><th>손절 기준</th><th>비용(0.43%) 반영 손익비</th><th>본전 최소 승률</th></tr></thead>
+        <tbody>
+          <tr><td>+3%</td><td>-5%</td><td>1 : 0.47</td><td>67.9%</td></tr>
+          <tr><td>+5%</td><td>-5%</td><td>1 : 0.84</td><td>54.3%</td></tr>
+          <tr><td>+6%</td><td>-3%</td><td>1 : 1.62</td><td>38.1%</td></tr>
+          <tr><td>+10%</td><td>-5%</td><td>1 : 1.76</td><td>36.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-item">
+      <h4>3. 계좌 리스크 기준 적정 매수 수량 (포지션 사이징)</h4>
+      <div class="formula">적정 수량 = ⌊ (총 계좌 × 1회 최대 허용 손실%) ÷ (진입가 - 손절가) ⌋</div>
+      <p>예시: 200만원 계좌에서 1회 최대 손실을 2%(40,000원)로 제한하고 20,000원 진입 · 19,000원 손절(주당 리스크 1,000원)로 매매하면 적정 수량은 <b>40주(800,000원 · 비중 40%)</b>입니다. 이 규칙을 지키면 연속 5번 손절해도 계좌의 90% 이상을 보전할 수 있습니다.</p>
+    </div>
+
+    <div class="guide-item">
+      <h4>4. 복리 수익 시뮬레이터</h4>
+      <div class="formula">최종 자산 = 시작 자산 × (1 + (회당 수익률 - 왕복 비용%) ÷ 100) ^ 반복 횟수</div>
+      <p>복리는 매 회차 순수익이 비용을 꾸준히 초과할 때만 작동합니다. 단기간 고수익률을 대입하면 현실과 크게 벌어지므로, 실제 손실 거래와 매매 비용을 반영한 보수적 평균 수익률로 시뮬레이션해 보세요.</p>
+    </div>
+
+    <div class="guide-item">
+      <h4>5. 해외주식 양도소득세 계산기</h4>
+      <div class="formula">예상 세액 = max(0, (연간 실현이익 - 연간 실현손실) - 2,500,000원) × 22%</div>
+      <p>국내 거주자의 해외주식 양도소득은 매년 1월 1일~12월 31일 <b>결제일 기준</b>으로 손익을 통산합니다. 기본공제 250만원을 초과한 금액에 국세 20% + 지방소득세 2%를 합한 22% 세율이 적용되며, 다음 해 5월에 신고·납부합니다.</p>
+    </div>
   </section>
 
-  <footer>주식 실전 계산기 5종 · 무료 웹 도구</footer>
+  <section class="guide">
+    <h3>자주 묻는 질문 (FAQ)</h3>
+    <div class="guide-item">
+      <div class="faq-q">Q. 입력한 계좌 금액이나 평단가 정보가 저장되나요?</div>
+      <p>아니요. 모든 계산은 사용자의 웹 브라우저 안에서만 처리되며 외부 서버로 전송하거나 저장하지 않습니다.</p>
+      <div class="faq-q">Q. 기본 왕복 비용이 0.43%인 이유는 무엇인가요?</div>
+      <p>증권거래세·매매 수수료에 장중 체결 슬리피지를 보수적으로 더한 참고치입니다. 이용 중인 증권사의 실제 수수료율과 매매 방식에 맞게 숫자를 직접 수정해 사용할 수 있습니다.</p>
+      <div class="faq-q">Q. 해외주식 양도세 계산 시 유의할 점이 있나요?</div>
+      <p>체결일이 아닌 결제일(보통 체결일+2~3영업일) 기준으로 연도가 구분됩니다. 연말에 손실 확정(손익 통산) 매매를 계획한다면 증권사 해외주식 연말 결제 마감일을 꼭 확인하세요.</p>
+      <div class="faq-q">Q. 계산 결과를 투자 추천으로 봐도 되나요?</div>
+      <p>아니요. 본 사이트는 개인 투자자의 손익비·세금·수량 계산을 돕기 위한 무료 참고 도구이며, 특정 종목 매수·매도 권유나 수익 보장을 제공하지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h3>개인정보 처리방침 · 면책 조항</h3>
+    <p>• 본 사이트는 회원가입이나 개인정보 수집 기능을 제공하지 않으며, 계산기에 입력한 수치는 브라우저 종료 시 즉시 휘발됩니다.</p>
+    <p>• 서비스 운영 및 무료 제공을 위해 Google AdSense 등 제3자 광고 서비스가 쿠키를 사용하여 관련성 높은 광고를 게재할 수 있으며, 사용자는 Google 광고 설정에서 맞춤형 광고를 언제든 해제할 수 있습니다.</p>
+    <p>• 계산기 결과 및 안내 문구는 참고용이며 세법·거래세율 변경 또는 실제 체결가에 따라 차이가 발생할 수 있습니다. 최종 투자 및 세무 신고 판단의 책임은 이용자 본인에게 있습니다.</p>
+  </section>
+
+  <footer>주식 실전 계산기 5종 · 무료 웹 도구<br>© 2026 Stock-calc · 모든 계산은 브라우저 로컬에서 처리됩니다.</footer>
 </div>
 
 <script>
