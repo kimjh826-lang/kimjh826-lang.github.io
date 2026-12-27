@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2048 숫자 퍼즐 — 무료 웹 게임</title>
+<meta name="description" content="같은 숫자를 합쳐 2048 타일에 도전하는 무료 2048 퍼즐 게임. PC 방향키·모바일 스와이프·한 수 되돌리기 지원.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:#0f172a; color:#f8fafc; min-height:100vh; padding:16px 16px 48px; touch-action:manipulation; }
+  .wrap { max-width:460px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  nav { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  nav a { color:#94a3b8; text-decoration:none; font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px; border:1px solid #334155; }
+  nav a.on { background:#38bdf8; color:#0f172a; border-color:#38bdf8; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .head h1 { font-size:34px; font-weight:900; }
+  .scores { display:flex; gap:8px; }
+  .sc { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:6px 14px; text-align:center; min-width:80px; }
+  .sc .k { font-size:10px; color:#94a3b8; font-weight:700; }
+  .sc .v { font-size:18px; font-weight:900; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  button { border:0; border-radius:10px; padding:9px 14px; font-size:13px; font-weight:800; cursor:pointer; }
+  .b-new { background:#38bdf8; color:#0f172a; }
+  .b-undo { background:#334155; color:#f8fafc; }
+  .board { background:#1e293b; border-radius:14px; padding:10px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; aspect-ratio:1; touch-action:none; }
+  .cell { border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; background:#0f172a; color:#fff; }
+  .t2{background:#e2e8f0;color:#0f172a} .t4{background:#fde68a;color:#0f172a} .t8{background:#fb923c;color:#fff} .t16{background:#f97316;color:#fff}
+  .t32{background:#ef4444;color:#fff} .t64{background:#dc2626;color:#fff} .t128{background:#eab308;color:#fff;font-size:22px} .t256{background:#ca8a04;color:#fff;font-size:22px}
+  .t512{background:#10b981;color:#fff;font-size:22px} .t1024{background:#0284c7;color:#fff;font-size:18px} .t2048{background:#7c3aed;color:#fff;font-size:18px} .thi{background:#ec4899;color:#fff;font-size:17px}
+  .msg { text-align:center; font-size:14px; font-weight:700; color:#fbbf24; min-height:20px; }
+  .dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; }
+  .dpad button { background:#1e293b; color:#f8fafc; border:1px solid #334155; font-size:18px; padding:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="index.html">🎮 아케이드</a>
+    <a href="reaction.html">⚡ 반응속도</a>
+    <a href="2048.html" class="on">🧩 2048</a>
+    <a href="snake.html">🐍 스네이크</a>
+  </nav>
+
+  <div class="head">
+    <h1>2048</h1>
+    <div class="scores">
+      <div class="sc"><div class="k">점수</div><div class="v" id="sc">0</div></div>
+      <div class="sc"><div class="k">최고</div><div class="v" id="best">0</div></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <span style="font-size:12px;color:#94a3b8;">방향키 또는 화면을 밀어서 합치세요</span>
+    <div style="display:flex;gap:6px;">
+      <button class="b-undo" id="btnUndo">↩ 되돌리기</button>
+      <button class="b-new" id="btnNew">새 게임</button>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg"></div>
+
+  <div class="dpad">
+    <div></div><button onclick="move('up')">↑</button><div></div>
+    <button onclick="move('left')">←</button><button onclick="move('down')">↓</button><button onclick="move('right')">→</button>
+  </div>
+</div>
+
+<script>
+const KEY = "mg_2048_best";
+let grid = [], score = 0, prev = null, best = Number(localStorage.getItem(KEY) || 0);
+
+function init() {
+  grid = Array.from({length:4}, () => [0,0,0,0]);
+  score = 0; prev = null;
+  addTile(); addTile();
+  document.getElementById("msg").textContent = "";
+  render();
+}
+
+function addTile() {
+  const empty = [];
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (grid[r][c]===0) empty.push([r,c]);
+  if (!empty.length) return;
+  const [r,c] = empty[Math.floor(Math.random()*empty.length)];
+  grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+}
+
+function slide(row) {
+  let a = row.filter(v => v !== 0), gain = 0;
+  for (let i=0;i<a.length-1;i++) {
+    if (a[i] === a[i+1]) { a[i] *= 2; gain += a[i]; a[i+1] = 0; }
+  }
+  a = a.filter(v => v !== 0);
+  while (a.length < 4) a.push(0);
+  return { row: a, gain };
+}
+
+function move(dir) {
+  const snap = grid.map(r => r.slice()), prevSc = score;
+  let moved = false, totalGain = 0;
+
+  if (dir === "left" || dir === "right") {
+    for (let r=0;r<4;r++) {
+      let line = dir === "right" ? grid[r].slice().reverse() : grid[r].slice();
+      const { row, gain } = slide(line);
+      const out = dir === "right" ? row.reverse() : row;
+      if (out.join() !== grid[r].join()) moved = true;
+      grid[r] = out; totalGain += gain;
+    }
+  } else {
+    for (let c=0;c<4;c++) {
+      let col = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+      if (dir === "down") col.reverse();
+      const { row, gain } = slide(col);
+      const out = dir === "down" ? row.reverse() : row;
+      for (let r=0;r<4;r++) {
+        if (grid[r][c] !== out[r]) moved = true;
+        grid[r][c] = out[r];
+      }
+      totalGain += gain;
+    }
+  }
+
+  if (moved) {
+    prev = { grid: snap, score: prevSc };
+    score += totalGain;
+    if (score > best) { best = score; localStorage.setItem(KEY, String(best)); }
+    addTile();
+    render();
+    checkEnd();
+  }
+}
+
+function checkEnd() {
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    if (grid[r][c] === 0) return;
+    if (r<3 && grid[r][c]===grid[r+1][c]) return;
+    if (c<3 && grid[r][c]===grid[r][c+1]) return;
+  }
+  document.getElementById("msg").textContent = "게임 오버! '새 게임'이나 '되돌리기'를 눌러보세요.";
+}
+
+function render() {
+  const b = document.getElementById("board");
+  b.innerHTML = "";
+  let won = false;
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    const v = grid[r][c], d = document.createElement("div");
+    d.className = "cell" + (v ? (v <= 2048 ? ` t${v}` : " thi") : "");
+    d.textContent = v || "";
+    b.appendChild(d);
+    if (v >= 2048) won = true;
+  }
+  document.getElementById("sc").textContent = score.toLocaleString("ko-KR");
+  document.getElementById("best").textContent = best.toLocaleString("ko-KR");
+  if (won) document.getElementById("msg").textContent = "🎉 2048 달성! 계속해서 최고 점수에 도전해 보세요!";
+}
+
+document.getElementById("btnNew").onclick = init;
+document.getElementById("btnUndo").onclick = () => {
+  if (!prev) return;
+  grid = prev.grid; score = prev.score; prev = null;
+  document.getElementById("msg").textContent = "";
+  render();
+};
+
+window.addEventListener("keydown", e => {
+  const map = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right" };
+  if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
+});
+
+let sx = 0, sy = 0;
+const brd = document.getElementById("board");
+brd.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+brd.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? "right" : "left");
+  else move(dy > 0 ? "down" : "up");
+});
+
+init();
+</script>
+</body>
+</html>

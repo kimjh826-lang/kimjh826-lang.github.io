@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반응속도 테스트 — 5회 평균 ms 측정 & 등급 확인</title>
+<meta name="description" content="초록색으로 변하는 순간 클릭/터치해 내 반응속도를 ms 단위로 측정하세요. 5회 평균 기록과 상위 등급을 친구와 공유할 수 있습니다.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-user-select:none; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:#0f172a; color:#f8fafc; min-height:100vh; padding:16px 16px 48px; }
+  .wrap { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  nav { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  nav a { color:#94a3b8; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid #334155; }
+  nav a.on { background:#38bdf8; color:#0f172a; border-color:#38bdf8; }
+  .pad { border-radius:20px; height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; cursor:pointer; transition:background .08s ease; }
+  .pad.idle { background:#1e3a8a; }
+  .pad.wait { background:#b91c1c; }
+  .pad.go { background:#16a34a; }
+  .pad.done { background:#1e293b; border:1px solid #334155; }
+  .pad h1 { font-size:32px; font-weight:900; }
+  .pad p { font-size:16px; opacity:.9; margin-top:8px; }
+  .hud { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .box { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:12px; text-align:center; }
+  .box .k { font-size:12px; color:#94a3b8; }
+  .box .v { font-size:20px; font-weight:800; margin-top:2px; }
+  .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  button { border:0; border-radius:12px; padding:12px 20px; font-size:14px; font-weight:800; cursor:pointer; }
+  .b-share { background:#38bdf8; color:#0f172a; }
+  .b-retry { background:#f8fafc; color:#0f172a; }
+  #shareStatus { font-size:12px; color:#34d399; font-weight:700; min-height:18px; text-align:center; }
+  textarea { width:100%; height:96px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#f8fafc; padding:10px; font-size:12px; }
+  .hidden { display:none; }
+  .guide { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px 18px; font-size:13px; color:#cbd5e1; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="index.html">🎮 아케이드</a>
+    <a href="reaction.html" class="on">⚡ 반응속도</a>
+    <a href="2048.html">🧩 2048</a>
+    <a href="snake.html">🐍 스네이크</a>
+  </nav>
+
+  <div class="hud">
+    <div class="box"><div class="k">진행</div><div class="v" id="hTry">0 / 5</div></div>
+    <div class="box"><div class="k">현재 평균</div><div class="v" id="hAvg">-</div></div>
+    <div class="box"><div class="k">최고 기록</div><div class="v" id="hBest">-</div></div>
+  </div>
+
+  <div class="pad idle" id="pad">
+    <h1 id="pTitle">⚡ 반응속도 테스트</h1>
+    <p id="pSub">화면을 누르면 시작합니다. 빨간 화면이 초록색으로 바뀔 때 바로 눌러주세요!</p>
+    <div class="btns hidden" id="endBtns">
+      <button class="b-share" id="btnShare">결과 공유하기</button>
+      <button class="b-retry" id="btnRetry">다시 도전하기</button>
+    </div>
+  </div>
+
+  <div id="shareStatus"></div>
+  <textarea id="shareBox" readonly class="hidden"></textarea>
+
+  <section class="guide">
+    <b>등급 기준 (5회 평균):</b> 200ms 미만 <b>프로게이머급</b> · 200~249ms <b>최상위권</b> · 250~299ms <b>평균 이상</b> · 300~360ms <b>보통</b> · 360ms 초과 <b>워밍업 필요!</b>
+    <br>모바일 터치 지연(약 30~60ms)을 감안해 PC와 같은 기기끼리 비교하면 더 정확합니다. 최고 기록은 브라우저에만 저장됩니다.
+  </section>
+</div>
+
+<script>
+const KEY = "mg_react_best", TOTAL = 5;
+let state = "idle", timer = null, startT = 0, times = [];
+const pad = document.getElementById("pad"), pTitle = document.getElementById("pTitle"), pSub = document.getElementById("pSub");
+
+function loadBest() {
+  const b = localStorage.getItem(KEY);
+  document.getElementById("hBest").textContent = b ? `${b} ms` : "-";
+  return b ? Number(b) : null;
+}
+
+function gradeOf(ms) {
+  if (ms < 200) return "S · 프로게이머급";
+  if (ms < 250) return "A · 최상위권";
+  if (ms < 300) return "B · 평균 이상";
+  if (ms <= 360) return "C · 보통";
+  return "D · 워밍업 필요";
+}
+
+function updateHud() {
+  document.getElementById("hTry").textContent = `${times.length} / ${TOTAL}`;
+  if (times.length > 0) {
+    const avg = Math.round(times.reduce((a,b)=>a+b,0) / times.length);
+    document.getElementById("hAvg").textContent = `${avg} ms`;
+  } else {
+    document.getElementById("hAvg").textContent = "-";
+  }
+}
+
+function startWait() {
+  state = "wait";
+  pad.className = "pad wait";
+  pTitle.textContent = "기다리세요...";
+  pSub.textContent = "초록색으로 바뀌는 순간 바로 누르세요!";
+  document.getElementById("endBtns").classList.add("hidden");
+  clearTimeout(timer);
+  const delay = 1400 + Math.random() * 2800;
+  timer = setTimeout(() => {
+    state = "go";
+    pad.className = "pad go";
+    pTitle.textContent = "지금!! 클릭!";
+    pSub.textContent = "최대한 빠르게!";
+    startT = performance.now();
+  }, delay);
+}
+
+pad.addEventListener("pointerdown", (e) => {
+  if (e.target.tagName === "BUTTON") return;
+  if (state === "idle" || state === "result") {
+    startWait();
+  } else if (state === "wait") {
+    clearTimeout(timer);
+    state = "idle";
+    pad.className = "pad idle";
+    pTitle.textContent = "너무 빨랐어요!";
+    pSub.textContent = "초록색이 된 뒤에 눌러야 합니다. 다시 터치하세요.";
+  } else if (state === "go") {
+    const ms = Math.round(performance.now() - startT);
+    times.push(ms);
+    updateHud();
+    if (times.length >= TOTAL) {
+      const avg = Math.round(times.reduce((a,b)=>a+b,0) / TOTAL);
+      const best = loadBest();
+      if (best === null || avg < best) localStorage.setItem(KEY, String(avg));
+      loadBest();
+      state = "done";
+      pad.className = "pad done";
+      pTitle.textContent = `${avg} ms (${gradeOf(avg)})`;
+      pSub.textContent = `기록: ${times.map(t=>t+"ms").join(" · ")}`;
+      document.getElementById("endBtns").classList.remove("hidden");
+    } else {
+      state = "result";
+      pad.className = "pad idle";
+      pTitle.textContent = `${ms} ms!`;
+      pSub.textContent = `${TOTAL - times.length}회 남았어요. 터치해서 다음 라운드!`;
+    }
+  }
+});
+
+document.getElementById("btnRetry").onclick = (e) => {
+  e.stopPropagation();
+  times = [];
+  updateHud();
+  document.getElementById("shareBox").classList.add("hidden");
+  document.getElementById("shareStatus").textContent = "";
+  startWait();
+};
+
+document.getElementById("btnShare").onclick = async (e) => {
+  e.stopPropagation();
+  const avg = Math.round(times.reduce((a,b)=>a+b,0) / TOTAL);
+  const txt = `[반응속도 테스트 5회 평균]\n기록: ${avg} ms (${gradeOf(avg)})\n세부: ${times.map(t=>t+"ms").join(" / ")}\n도전하기 👉 https://kimjh826-lang.github.io/games/reaction.html`;
+  const box = document.getElementById("shareBox"), st = document.getElementById("shareStatus");
+  box.value = txt; box.classList.remove("hidden");
+  if (navigator.share) {
+    try { await navigator.share({ title: "반응속도 테스트", text: txt }); st.textContent = "공유 창을 열었어요!"; return; } catch (err) { if (err?.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(txt); st.textContent = "복사 완료! 카톡·SNS에 붙여넣으세요."; return; } catch (_) {}
+  try { box.select(); document.execCommand("copy"); st.textContent = "복사 완료! 카톡·SNS에 붙여넣으세요."; return; } catch (_) {}
+  st.textContent = "아래 칸의 결과를 길게 눌러 복사하세요!";
+};
+
+loadBest();
+</script>
+</body>
+</html>

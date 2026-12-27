@@ -1,1 +1,85 @@
-ok
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>무료 미니게임 아케이드 — 설치 없이 바로 하는 웹 게임 모음</title>
+<meta name="description" content="설치·회원가입 없이 모바일과 PC에서 바로 즐기는 무료 HTML5 미니게임 모음. 반응속도 테스트, 2048 숫자 퍼즐, 스네이크(지렁이) 게임을 플레이해 보세요.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703" crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --ink:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --radius:18px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:24px 16px 60px; }
+  .wrap { max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:22px; }
+  .top-link { text-align:center; }
+  .top-link a { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); padding:6px 14px; border-radius:999px; }
+  header { text-align:center; padding:8px 0 4px; }
+  header h1 { font-size:28px; font-weight:900; letter-spacing:-0.02em; }
+  header p { color:var(--muted); font-size:14px; margin-top:8px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+  a.gcard { text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px; display:flex; flex-direction:column; gap:10px; transition:transform .12s ease, border-color .15s ease; }
+  a.gcard:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .icon { font-size:40px; }
+  .gcard h2 { font-size:19px; font-weight:800; }
+  .gcard p { font-size:13px; color:var(--muted); flex:1; }
+  .best { font-size:12px; color:var(--accent); font-weight:700; background:rgba(56,189,248,0.1); padding:6px 10px; border-radius:10px; display:inline-block; align-self:flex-start; }
+  .play { background:var(--accent); color:#0f172a; text-align:center; font-weight:800; font-size:14px; padding:10px; border-radius:12px; margin-top:4px; }
+  .info { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; font-size:13px; color:#cbd5e1; display:flex; flex-direction:column; gap:8px; }
+  .info h3 { font-size:15px; font-weight:800; color:#fff; }
+  footer { text-align:center; font-size:12px; color:#64748b; padding-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-link"><a href="../index.html">← 무료 금융 계산기 포털로 이동</a></div>
+  <header>
+    <h1>🎮 미니게임 아케이드</h1>
+    <p>설치도, 회원가입도 없이 바로 즐기는 순수 HTML5 웹 게임 모음</p>
+  </header>
+
+  <section class="grid">
+    <a class="gcard" href="reaction.html">
+      <div class="icon">⚡</div>
+      <h2>반응속도 테스트</h2>
+      <p>화면이 초록색으로 바뀌는 순간 터치! 5회 평균 반응속도(ms)로 내 반사신경 등급을 확인하고 친구와 비교해 보세요.</p>
+      <span class="best" id="bReact">최고 기록: -</span>
+      <div class="play">바로 플레이 →</div>
+    </a>
+
+    <a class="gcard" href="2048.html">
+      <div class="icon">🧩</div>
+      <h2>2048 숫자 퍼즐</h2>
+      <p>같은 숫자를 밀어서 합치고 2048 타일에 도전하세요. PC 방향키와 모바일 스와이프를 모두 지원합니다.</p>
+      <span class="best" id="b2048">최고 점수: -</span>
+      <div class="play">바로 플레이 →</div>
+    </a>
+
+    <a class="gcard" href="snake.html">
+      <div class="icon">🐍</div>
+      <h2>스네이크 (지렁이)</h2>
+      <p>먹이를 먹을수록 길어지고 빨라지는 클래식 아케이드! 벽이나 내 몸에 부딪히지 않게 최고 점수에 도전하세요.</p>
+      <span class="best" id="bSnake">최고 점수: -</span>
+      <div class="play">바로 플레이 →</div>
+    </a>
+  </section>
+
+  <section class="info">
+    <h3>이용 안내 & 개인정보</h3>
+    <p>• 모든 게임은 저작권 걱정 없는 자체 제작 순수 HTML5/JavaScript 코드로 만들어졌으며, 스마트폰·태블릿·PC 브라우저 어디서나 무료로 실행됩니다.</p>
+    <p>• 최고 점수와 기록은 사용자 기기 브라우저(localStorage)에만 저장되며 별도 서버로 전송되지 않습니다.</p>
+    <p>• 사이트의 무료 운영을 위해 Google AdSense 등 제3자 광고 서비스가 쿠키를 사용할 수 있습니다.</p>
+  </section>
+
+  <footer>© 2026 Mini Game Arcade · kimjh826-lang.github.io/games/</footer>
+</div>
+<script>
+  const r = localStorage.getItem("mg_react_best");
+  if (r) document.getElementById("bReact").textContent = `최고 기록: ${r} ms`;
+  const p = localStorage.getItem("mg_2048_best");
+  if (p) document.getElementById("b2048").textContent = `최고 점수: ${Number(p).toLocaleString("ko-KR")}점`;
+  const s = localStorage.getItem("mg_snake_best");
+  if (s) document.getElementById("bSnake").textContent = `최고 점수: ${Number(s).toLocaleString("ko-KR")}점`;
+</script>
+</body>
+</html>

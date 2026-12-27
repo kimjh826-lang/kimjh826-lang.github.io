@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스네이크 (지렁이 게임) — 무료 웹 아케이드</title>
+<meta name="description" content="먹이를 먹을수록 길어지고 빨라지는 클래식 스네이크 게임. PC 방향키와 모바일 방향 버튼 지원.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:#0f172a; color:#f8fafc; min-height:100vh; padding:16px 16px 48px; }
+  .wrap { max-width:460px; margin:0 auto; display:flex; flex-direction:column; gap:14px; align-items:center; }
+  nav { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; width:100%; }
+  nav a { color:#94a3b8; text-decoration:none; font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px; border:1px solid #334155; }
+  nav a.on { background:#38bdf8; color:#0f172a; border-color:#38bdf8; }
+  .hud { width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .box { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:8px; text-align:center; }
+  .box .k { font-size:10px; color:#94a3b8; font-weight:700; }
+  .box .v { font-size:18px; font-weight:900; }
+  canvas { background:#020617; border:2px solid #334155; border-radius:14px; width:100%; max-width:400px; aspect-ratio:1; display:block; }
+  .msg { font-size:14px; font-weight:700; color:#fbbf24; min-height:20px; text-align:center; }
+  .ctrl { display:flex; gap:10px; }
+  button { border:0; border-radius:12px; padding:10px 20px; font-size:14px; font-weight:800; cursor:pointer; }
+  .b-start { background:#22c55e; color:#052e16; }
+  .dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; margin-top:4px; }
+  .dpad button { background:#1e293b; color:#f8fafc; border:1px solid #334155; font-size:18px; padding:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="index.html">🎮 아케이드</a>
+    <a href="reaction.html">⚡ 반응속도</a>
+    <a href="2048.html">🧩 2048</a>
+    <a href="snake.html" class="on">🐍 스네이크</a>
+  </nav>
+
+  <h1 style="font-size:26px;font-weight:900;">🐍 스네이크 (지렁이)</h1>
+
+  <div class="hud">
+    <div class="box"><div class="k">점수</div><div class="v" id="sc">0</div></div>
+    <div class="box"><div class="k">최고 점수</div><div class="v" id="best">0</div></div>
+    <div class="box"><div class="k">속도 Lv</div><div class="v" id="lv">1</div></div>
+  </div>
+
+  <canvas id="cv" width="400" height="400"></canvas>
+  <div class="msg" id="msg">시작 버튼을 눌러 플레이하세요!</div>
+  <div class="ctrl"><button class="b-start" id="btnStart">▶ 게임 시작</button></div>
+
+  <div class="dpad">
+    <div></div><button onclick="setDir(0,-1)">↑</button><div></div>
+    <button onclick="setDir(-1,0)">←</button><button onclick="setDir(0,1)">↓</button><button onclick="setDir(1,0)">→</button>
+  </div>
+</div>
+
+<script>
+const KEY = "mg_snake_best", N = 20, SZ = 20;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let snake = [], dir = {x:1,y:0}, nextDir = {x:1,y:0}, food = {x:14,y:10};
+let score = 0, speed = 150, timer = null, running = false;
+let best = Number(localStorage.getItem(KEY) || 0);
+document.getElementById("best").textContent = best.toLocaleString("ko-KR");
+
+function spawnFood() {
+  while (true) {
+    const f = { x: Math.floor(Math.random()*N), y: Math.floor(Math.random()*N) };
+    if (!snake.some(s => s.x===f.x && s.y===f.y)) { food = f; return; }
+  }
+}
+
+function setDir(x, y) {
+  if (!running) return;
+  if (x === -dir.x && y === -dir.y) return;
+  nextDir = {x, y};
+}
+
+function start() {
+  clearInterval(timer);
+  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dir = {x:1,y:0}; nextDir = {x:1,y:0};
+  score = 0; speed = 145; running = true;
+  spawnFood();
+  document.getElementById("sc").textContent = "0";
+  document.getElementById("lv").textContent = "1";
+  document.getElementById("msg").textContent = "";
+  document.getElementById("btnStart").textContent = "↻ 다시 시작";
+  timer = setInterval(tick, speed);
+  draw();
+}
+
+function tick() {
+  dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || snake.some(s => s.x===head.x && s.y===head.y)) {
+    running = false; clearInterval(timer);
+    document.getElementById("msg").textContent = `게임 오버! 최종 점수 ${score}점`;
+    return;
+  }
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) {
+    score += 10;
+    if (score > best) { best = score; localStorage.setItem(KEY, String(best)); }
+    document.getElementById("sc").textContent = score.toLocaleString("ko-KR");
+    document.getElementById("best").textContent = best.toLocaleString("ko-KR");
+    spawnFood();
+    const lv = Math.min(8, 1 + Math.floor(score / 40));
+    document.getElementById("lv").textContent = String(lv);
+    const ns = Math.max(70, 145 - (lv - 1) * 11);
+    if (ns !== speed) { speed = ns; clearInterval(timer); timer = setInterval(tick, speed); }
+  } else {
+    snake.pop();
+  }
+  draw();
+}
+
+function draw() {
+  ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 400, 400);
+  // subtle grid
+  ctx.strokeStyle = "rgba(51,65,85,0.28)";
+  for (let i=0;i<=N;i++) {
+    ctx.beginPath(); ctx.moveTo(i*SZ,0); ctx.lineTo(i*SZ,400); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*SZ); ctx.lineTo(400,i*SZ); ctx.stroke();
+  }
+  // food
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath(); ctx.arc(food.x*SZ+SZ/2, food.y*SZ+SZ/2, SZ/2-2, 0, Math.PI*2); ctx.fill();
+  // snake
+  snake.forEach((s, i) => {
+    ctx.fillStyle = i === 0 ? "#4ade80" : "#16a34a";
+    ctx.fillRect(s.x*SZ+1, s.y*SZ+1, SZ-2, SZ-2);
+  });
+}
+
+document.getElementById("btnStart").onclick = start;
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") { e.preventDefault(); setDir(0,-1); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); setDir(0,1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); setDir(-1,0); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); setDir(1,0); }
+});
+draw();
+</script>
+</body>
+</html>
