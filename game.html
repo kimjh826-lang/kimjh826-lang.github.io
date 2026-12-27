@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 차트 맞추기 게임 — 상승? 하락? 10판 도전</title>
+<meta name="description" content="캔들차트 25봉을 보고 다음 5봉이 상승할지 하락할지 맞춰보는 무료 주식 차트 퀴즈 게임. 100만원 시드로 10판 누적 수익률과 내 투자 등급에 도전해 보세요.">
+<meta property="og:title" content="주식 차트 맞추기 게임 — 상승? 하락?">
+<meta property="og:description" content="100만원으로 10판 도전! 내 차트 감각은 상위 몇 %?">
+<meta property="og:type" content="website">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6361987398921703"
+     crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#f6f8fb; --surface:#fff; --ink:#111827; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --up:#dc2626; --dn:#2563eb; --ok:#059669; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:16px 16px 60px; }
+  .wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .site-nav { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 10px; }
+  .site-nav a { text-decoration:none; font-size:13px; font-weight:700; color:var(--muted); padding:6px 12px; border-radius:999px; }
+  .site-nav a.on { background:var(--ink); color:#fff; }
+  header { text-align:center; padding:8px 8px 4px; }
+  header h1 { font-size:25px; font-weight:800; letter-spacing:-0.02em; }
+  header p { color:var(--muted); font-size:14px; margin-top:6px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .hud { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  @media (max-width:520px) { .hud { grid-template-columns:repeat(2,1fr); } }
+  .kpi { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; text-align:center; }
+  .kpi .k { font-size:11px; color:var(--muted); font-weight:600; }
+  .kpi .v { font-size:17px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .v.up { color:var(--up); } .v.dn { color:var(--dn); } .v.ok { color:var(--ok); }
+  .canvas-box { background:#0f172a; border-radius:14px; padding:10px; position:relative; }
+  canvas { width:100%; height:290px; display:block; }
+  .tag-pat { position:absolute; top:14px; left:16px; background:rgba(255,255,255,0.12); color:#e2e8f0; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .opt-row { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .opt-row label { display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; }
+  .btns { display:grid; grid-template-columns:1fr 1fr 0.7fr; gap:10px; }
+  @media (max-width:480px) { .btns { grid-template-columns:1fr 1fr; } .btns .skip { grid-column:span 2; } }
+  button.act { border:0; border-radius:12px; padding:14px 10px; font-size:15px; font-weight:800; cursor:pointer; transition:transform .08s ease, opacity .15s; }
+  button.act:active { transform:scale(0.97); }
+  button.act:disabled { opacity:0.45; cursor:default; }
+  .btn-up { background:var(--up); color:#fff; }
+  .btn-dn { background:var(--dn); color:#fff; }
+  .btn-skip { background:#e2e8f0; color:#334155; }
+  .btn-next { background:var(--ink); color:#fff; width:100%; }
+  .msg { text-align:center; font-size:14px; font-weight:700; min-height:22px; }
+  .result-box { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; display:flex; flex-direction:column; gap:10px; }
+  .grade { font-size:32px; font-weight:900; }
+  .hidden { display:none; }
+  .guide { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; font-size:13px; color:#334155; display:flex; flex-direction:column; gap:8px; }
+  .guide h3 { font-size:15px; font-weight:800; color:var(--ink); }
+  footer { text-align:center; font-size:12px; color:#94a3b8; padding-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav">
+    <a href="index.html">주식 계산기</a>
+    <a href="salary.html">연봉·퇴직금</a>
+    <a href="dividend.html">배당·은퇴</a>
+    <a href="game.html" class="on">차트 게임</a>
+  </nav>
+
+  <header>
+    <h1>주식 차트 맞추기 게임</h1>
+    <p>앞 25봉을 보고 다음 5봉이 오를지 내릴지 맞춰 보세요 (100만원 시드 · 10판 도전!)</p>
+  </header>
+
+  <section class="card">
+    <div class="hud">
+      <div class="kpi"><div class="k">라운드</div><div class="v" id="hRound">1 / 10</div></div>
+      <div class="kpi"><div class="k">현재 자산</div><div class="v ok" id="hCap">1,000,000원</div></div>
+      <div class="kpi"><div class="k">적중 / 승률</div><div class="v" id="hWin">0승 0패</div></div>
+      <div class="kpi"><div class="k">최고 기록</div><div class="v" id="hBest">-</div></div>
+    </div>
+
+    <div class="canvas-box">
+      <span class="tag-pat" id="patLabel">차트 패턴 #1</span>
+      <canvas id="cv" width="740" height="290"></canvas>
+    </div>
+
+    <div class="opt-row">
+      <label><input type="checkbox" id="chkCost" checked> 왕복 비용 0.43% 반영 (실전 모드)</label>
+      <span id="hintTxt">이동평균선: 5일(노랑) · 20일(보라)</span>
+    </div>
+
+    <div class="msg" id="msg">다음 5봉 방향을 선택하세요!</div>
+
+    <div class="btns" id="playBtns">
+      <button class="act btn-up" id="btnUp">📈 상승 (매수)</button>
+      <button class="act btn-dn" id="btnDn">📉 하락 (매도)</button>
+      <button class="act btn-skip skip" id="btnSkip">⏭ 패스</button>
+    </div>
+    <button class="act btn-next hidden" id="btnNext">다음 차트 보기 →</button>
+
+    <div class="result-box hidden" id="endBox">
+      <div class="grade" id="endGrade"></div>
+      <div id="endStats" style="font-size:14px;color:#334155;"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+        <button class="act btn-up" id="btnShare" style="padding:11px 16px;font-size:13px;">결과 공유하기</button>
+        <button class="act btn-dn" id="btnImg" style="padding:11px 16px;font-size:13px;">결과 카드 저장</button>
+        <button class="act btn-next" id="btnRestart" style="width:auto;padding:11px 20px;font-size:13px;">다시 10판 도전</button>
+      </div>
+      <div id="histRow" style="font-size:18px;letter-spacing:2px;margin-top:2px;"></div>
+      <div id="shareMsg" style="font-size:12px;font-weight:700;color:#059669;min-height:18px;"></div>
+      <textarea id="shareBox" readonly class="hidden" style="width:100%;height:110px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:12px;color:#0f172a;background:#fff;resize:none;"></textarea>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h3>게임 규칙 & 안내</h3>
+    <p>• 매 라운드 랜덤 생성된 캔들차트 25봉(5일·20일 이동평균선 포함)이 주어집니다. 이후 숨겨진 5봉의 등락률을 맞히면 그만큼 수익이 복리로 반영됩니다.</p>
+    <p>• 방향이 애매할 때는 <b>패스</b>를 눌러 자산을 지킬 수 있습니다(현실 매매에서도 관망은 중요한 전략입니다).</p>
+    <p>• 최고 기록은 내 브라우저에만 저장되며 외부 서버로 전송되지 않습니다. 무료 운영을 위해 Google AdSense 등 제3자 광고가 쿠키를 사용할 수 있습니다.</p>
+    <p>• 본 게임은 재미와 리스크 감각 훈련용이며 실제 투자 수익을 보장하지 않습니다.</p>
+  </section>
+
+  <footer>주식 차트 맞추기 게임 · © 2026 Stock-calc · 브라우저 로컬 처리</footer>
+</div>
+
+<script>
+const ROUNDS = 10, START_CAP = 1000000;
+const BEST_KEY = "stock_calc_chart_game_best_v1";
+let round = 1, cap = START_CAP, wins = 0, losses = 0, skips = 0;
+let bars = [], revealed = 0, animTimer = null, locked = false, curRet = 0, hist = [];
+
+const fmt = n => Math.round(n).toLocaleString("ko-KR");
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+
+function loadBest() {
+  const b = Number(localStorage.getItem(BEST_KEY) || 0);
+  document.getElementById("hBest").textContent = b > 0 ? `${fmt(b)}원` : "-";
+  return b;
+}
+
+function genBars() {
+  const regimes = [
+    { name: "추세 상승장", drift: 0.004, vol: 0.024 },
+    { name: "하락 후 반등?", drift: -0.004, vol: 0.028 },
+    { name: "박스권 횡보", drift: 0.0, vol: 0.020 },
+    { name: "고변동 급등락", drift: 0.001, vol: 0.036 },
+    { name: "돌파 시도 구간", drift: 0.0025, vol: 0.026 },
+  ];
+  const r = regimes[Math.floor(Math.random() * regimes.length)];
+  const arr = [];
+  let p = 10000;
+  for (let i = 0; i < 30; i++) {
+    const shock = (Math.random() - 0.5) * 2 * r.vol;
+    const d = i < 25 ? r.drift : (Math.random() - 0.48) * 0.012;
+    const o = p;
+    const c = Math.max(2000, o * (1 + d + shock));
+    const h = Math.max(o, c) * (1 + Math.random() * r.vol * 0.7);
+    const l = Math.min(o, c) * (1 - Math.random() * r.vol * 0.7);
+    arr.push({ o, h, l, c });
+    p = c;
+  }
+  document.getElementById("patLabel").textContent = `라운드 ${round} · ${r.name}`;
+  return arr;
+}
+
+function sma(idx, period) {
+  if (idx < period - 1) return null;
+  let s = 0;
+  for (let j = idx - period + 1; j <= idx; j++) s += bars[j].c;
+  return s / period;
+}
+
+function draw() {
+  const W = cv.width, H = cv.height, P = 28;
+  ctx.clearRect(0, 0, W, H);
+  const visCount = 25 + revealed;
+  const slice = bars.slice(0, visCount);
+  let mn = Infinity, mx = -Infinity;
+  slice.forEach(b => { mn = Math.min(mn, b.l); mx = Math.max(mx, b.h); });
+  const pad = (mx - mn) * 0.1 || 100;
+  mn -= pad; mx += pad;
+
+  const yOf = v => H - P - ((v - mn) / (mx - mn)) * (H - P * 2);
+  const slot = (W - P * 2) / 30;
+
+  // grid
+  ctx.strokeStyle = "rgba(148,163,184,0.14)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const gy = P + ((H - P * 2) / 3) * i;
+    ctx.beginPath(); ctx.moveTo(P, gy); ctx.lineTo(W - P, gy); ctx.stroke();
+  }
+
+  // hidden zone divider at bar 25
+  const dx = P + slot * 25;
+  ctx.fillStyle = "rgba(59,130,246,0.08)";
+  ctx.fillRect(dx, P, slot * 5, H - P * 2);
+  ctx.strokeStyle = "rgba(148,163,184,0.4)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(dx, P); ctx.lineTo(dx, H - P); ctx.stroke();
+  ctx.setLineDash([]);
+  if (revealed === 0) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("?", dx + slot * 2.5, H / 2 + 8);
+  }
+
+  // candles
+  for (let i = 0; i < visCount; i++) {
+    const b = bars[i];
+    const cx = P + i * slot + slot * 0.5;
+    const isUp = b.c >= b.o;
+    ctx.strokeStyle = isUp ? "#ef4444" : "#3b82f6";
+    ctx.fillStyle = isUp ? "#ef4444" : "#3b82f6";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx, yOf(b.h)); ctx.lineTo(cx, yOf(b.l)); ctx.stroke();
+    const y1 = yOf(Math.max(b.o, b.c)), y2 = yOf(Math.min(b.o, b.c));
+    ctx.fillRect(cx - slot * 0.3, y1, slot * 0.6, Math.max(2, y2 - y1));
+  }
+
+  // MA lines
+  [[5, "#facc15"], [20, "#c084fc"]].forEach(([per, col]) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < visCount; i++) {
+      const m = sma(i, per);
+      if (m === null) continue;
+      const cx = P + i * slot + slot * 0.5, cy = yOf(m);
+      if (!started) { ctx.moveTo(cx, cy); started = true; } else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+  });
+}
+
+function updateHud() {
+  document.getElementById("hRound").textContent = `${Math.min(round, ROUNDS)} / ${ROUNDS}`;
+  const hc = document.getElementById("hCap");
+  hc.textContent = `${fmt(cap)}원`;
+  hc.className = "v " + (cap >= START_CAP ? "up" : "dn");
+  const total = wins + losses;
+  const wr = total > 0 ? Math.round((wins / total) * 100) : 0;
+  document.getElementById("hWin").textContent = `${wins}승 ${losses}패 (${wr}%)`;
+}
+
+function startRound() {
+  locked = false; revealed = 0;
+  bars = genBars();
+  draw();
+  updateHud();
+  document.getElementById("msg").textContent = "다음 5봉 방향을 선택하세요!";
+  document.getElementById("msg").style.color = "#111827";
+  document.getElementById("playBtns").classList.remove("hidden");
+  document.getElementById("btnNext").classList.add("hidden");
+  document.getElementById("endBox").classList.add("hidden");
+}
+
+function decide(dir) {
+  if (locked) return;
+  locked = true;
+  const cost = document.getElementById("chkCost").checked ? 0.0043 : 0;
+  const raw = (bars[29].c / bars[24].c) - 1;
+  curRet = dir === "skip" ? 0 : (dir === "up" ? raw - cost : -raw - cost);
+
+  clearInterval(animTimer);
+  animTimer = setInterval(() => {
+    revealed++;
+    draw();
+    if (revealed >= 5) {
+      clearInterval(animTimer);
+      const msg = document.getElementById("msg");
+      if (dir === "skip") {
+        skips++; hist.push("⬜");
+        msg.textContent = `패스! 실제 변동: ${(raw * 100 >= 0 ? "+" : "")}${(raw * 100).toFixed(2)}%`;
+        msg.style.color = "#475569";
+      } else {
+        cap = cap * (1 + curRet);
+        if (curRet >= 0) {
+          wins++; hist.push("🟥");
+          msg.textContent = `적중! ${(curRet * 100 >= 0 ? "+" : "")}${(curRet * 100).toFixed(2)}% 반영`;
+          msg.style.color = "#dc2626";
+        } else {
+          losses++; hist.push("🟦");
+          msg.textContent = `아쉽네요! ${(curRet * 100).toFixed(2)}% 손실 반영`;
+          msg.style.color = "#2563eb";
+        }
+      }
+      updateHud();
+      document.getElementById("playBtns").classList.add("hidden");
+      if (round >= ROUNDS) showEnd();
+      else {
+        const bn = document.getElementById("btnNext");
+        bn.textContent = `다음 차트 보기 (${round + 1}/${ROUNDS}) →`;
+        bn.classList.remove("hidden");
+      }
+    }
+  }, 150);
+}
+
+function showEnd() {
+  const best = loadBest();
+  if (cap > best) localStorage.setItem(BEST_KEY, String(Math.round(cap)));
+  loadBest();
+  const pct = (cap / START_CAP - 1) * 100;
+  let grade = "C · 시드 지킴이 연습 중";
+  if (pct >= 25) grade = "S · 차트 고수";
+  else if (pct >= 10) grade = "A · 상위권 감각";
+  else if (pct >= 0) grade = "B · 안정적 본전+";
+  document.getElementById("endGrade").textContent = grade;
+  document.getElementById("endStats").textContent =
+    `최종 자산 ${fmt(cap)}원 (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%) · ${wins}승 ${losses}패 ${skips}패스`;
+  document.getElementById("histRow").textContent = hist.join(" ");
+  document.getElementById("endBox").classList.remove("hidden");
+}
+
+function getGradeText() {
+  const pct = (cap / START_CAP - 1) * 100;
+  if (pct >= 25) return "S · 차트 고수";
+  if (pct >= 10) return "A · 상위권 감각";
+  if (pct >= 0) return "B · 안정적 본전+";
+  return "C · 시드 지킴이 연습 중";
+}
+
+function getShareText() {
+  const pct = (cap / START_CAP - 1) * 100;
+  return `[주식 차트 맞추기 10판]\n등급: ${getGradeText()}\n결과: ${fmt(cap)}원 (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)\n전적: ${wins}승 ${losses}패 ${skips}패스\n${hist.join("")}\n\n도전하기 👉 https://kimjh826-lang.github.io/game.html`;
+}
+
+function showShareStatus(text, color="#059669") {
+  const el = document.getElementById("shareMsg");
+  el.textContent = text;
+  el.style.color = color;
+}
+
+function downloadCard() {
+  const c = document.createElement("canvas");
+  c.width = 720; c.height = 720;
+  const g = c.getContext("2d");
+  const pct = (cap / START_CAP - 1) * 100;
+  g.fillStyle = "#0f172a"; g.fillRect(0, 0, 720, 720);
+  g.fillStyle = "#2563eb"; g.fillRect(0, 0, 720, 14);
+  g.textAlign = "center";
+  g.fillStyle = "#94a3b8"; g.font = "bold 26px sans-serif";
+  g.fillText("주식 차트 맞추기 · 10판 결과", 360, 120);
+  g.fillStyle = "#f8fafc"; g.font = "900 54px sans-serif";
+  g.fillText(getGradeText(), 360, 225);
+  g.fillStyle = pct >= 0 ? "#ef4444" : "#3b82f6"; g.font = "900 68px sans-serif";
+  g.fillText(`${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`, 360, 340);
+  g.fillStyle = "#e2e8f0"; g.font = "bold 36px sans-serif";
+  g.fillText(`최종 자산 ${fmt(cap)}원`, 360, 415);
+  g.fillStyle = "#cbd5e1"; g.font = "28px sans-serif";
+  g.fillText(`${wins}승 ${losses}패 ${skips}패스`, 360, 470);
+  g.font = "34px sans-serif";
+  g.fillText(hist.join(" "), 360, 540);
+  g.fillStyle = "#64748b"; g.font = "bold 22px sans-serif";
+  g.fillText("나도 도전하기: kimjh826-lang.github.io/game.html", 360, 645);
+  try {
+    const a = document.createElement("a");
+    a.download = "chart-game-result.png";
+    a.href = c.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showShareStatus("결과 카드 이미지(chart-game-result.png) 저장을 시작했어요!");
+  } catch (_) {
+    showShareStatus("이 화면에선 이미지 저장이 막혀 있어요. GitHub 주소에서 열어보세요!", "#d97706");
+  }
+}
+
+document.getElementById("btnUp").onclick = () => decide("up");
+document.getElementById("btnDn").onclick = () => decide("dn");
+document.getElementById("btnSkip").onclick = () => decide("skip");
+document.getElementById("btnNext").onclick = () => { round++; startRound(); };
+document.getElementById("btnRestart").onclick = () => {
+  round = 1; cap = START_CAP; wins = 0; losses = 0; skips = 0; hist = [];
+  document.getElementById("shareBox").classList.add("hidden");
+  showShareStatus("");
+  startRound();
+};
+document.getElementById("btnImg").onclick = downloadCard;
+document.getElementById("btnShare").onclick = async () => {
+  const txt = getShareText();
+  const box = document.getElementById("shareBox");
+  box.value = txt;
+  box.classList.remove("hidden");
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "주식 차트 맞추기 10판", text: txt });
+      showShareStatus("공유 창을 열었어요!");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") { showShareStatus("공유를 취소했어요.", "#64748b"); return; }
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      showShareStatus("결과가 복사됐어요! 카톡·단톡방에 붙여넣으세요.");
+      return;
+    }
+  } catch (_) {}
+
+  try {
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    const ok = document.execCommand("copy");
+    if (ok) {
+      showShareStatus("결과가 복사됐어요! 카톡·단톡방에 붙여넣으세요.");
+      return;
+    }
+  } catch (_) {}
+
+  showShareStatus("아래 칸의 결과를 길게 눌러 복사해 주세요!", "#d97706");
+};
+
+loadBest();
+startRound();
+</script>
+</body>
+</html>
