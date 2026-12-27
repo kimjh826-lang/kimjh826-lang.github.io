@@ -158,7 +158,8 @@ document.getElementById("btnRetry").onclick = (e) => {
 document.getElementById("btnShare").onclick = async (e) => {
   e.stopPropagation();
   const avg = Math.round(times.reduce((a,b)=>a+b,0) / TOTAL);
-  const txt = `[반응속도 테스트 5회 평균]\n기록: ${avg} ms (${gradeOf(avg)})\n세부: ${times.map(t=>t+"ms").join(" / ")}\n도전하기 👉 https://kimjh826-lang.github.io/games/reaction.html`;
+  const url = location.href.split("?")[0].split("#")[0];
+  const txt = `[반응속도 테스트 5회 평균]\n기록: ${avg} ms (${gradeOf(avg)})\n세부: ${times.map(t=>t+"ms").join(" / ")}\n도전하기 👉 ${url}`;
   const box = document.getElementById("shareBox"), st = document.getElementById("shareStatus");
   box.value = txt; box.classList.remove("hidden");
   if (navigator.share) {
