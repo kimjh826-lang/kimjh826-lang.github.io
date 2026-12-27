@@ -31,7 +31,16 @@
   #shareStatus { font-size:12px; color:#34d399; font-weight:700; min-height:18px; text-align:center; }
   textarea { width:100%; height:96px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#f8fafc; padding:10px; font-size:12px; }
   .hidden { display:none; }
-  .guide { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px 18px; font-size:13px; color:#cbd5e1; line-height:1.6; }
+  .guide { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px 18px; font-size:13px; color:#cbd5e1; line-height:1.65; }
+  .guide h2 { font-size:15px; font-weight:800; color:#f8fafc; margin-bottom:6px; }
+  .guide ul { padding-left:18px; display:flex; flex-direction:column; gap:4px; }
+  .b-help { background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,.72); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal.hidden { display:none; }
+  .mcard { max-width:420px; width:100%; background:#1e293b; border:1px solid #475569; border-radius:18px; padding:22px; color:#f8fafc; display:flex; flex-direction:column; gap:12px; }
+  .mcard h3 { font-size:18px; font-weight:900; }
+  .mcard ul { padding-left:18px; font-size:14px; color:#cbd5e1; line-height:1.65; display:flex; flex-direction:column; gap:4px; }
+  .mcard button { background:#38bdf8; color:#0f172a; width:100%; }
 </style>
 </head>
 <body>
@@ -41,6 +50,7 @@
     <a href="reaction.html" class="on">⚡ 반응속도</a>
     <a href="2048.html">🧩 2048</a>
     <a href="snake.html">🐍 스네이크</a>
+    <button class="b-help" onclick="toggleHelp(true)">❓ 게임 방법</button>
   </nav>
 
   <div class="hud">
@@ -62,12 +72,34 @@
   <textarea id="shareBox" readonly class="hidden"></textarea>
 
   <section class="guide">
-    <b>등급 기준 (5회 평균):</b> 200ms 미만 <b>프로게이머급</b> · 200~249ms <b>최상위권</b> · 250~299ms <b>평균 이상</b> · 300~360ms <b>보통</b> · 360ms 초과 <b>워밍업 필요!</b>
-    <br>모바일 터치 지연(약 30~60ms)을 감안해 PC와 같은 기기끼리 비교하면 더 정확합니다. 최고 기록은 브라우저에만 저장됩니다.
+    <h2>⚡ 게임 방법 & 팁</h2>
+    <ul>
+      <li>파란 시작 화면을 누르면 빨간 대기 화면으로 바뀝니다.</li>
+      <li><b>초록색으로 바뀐 순간</b> 최대한 빠르게 클릭/터치하세요. (빨간 화면에서 먼저 누르면 반칙!)</li>
+      <li>총 <b>5회 측정 평균(ms)</b>으로 최종 등급이 결정됩니다.</li>
+      <li><b>등급 기준:</b> 200ms 미만 프로게이머급 · 200~249ms 최상위권 · 250~299ms 평균 이상 · 300~360ms 보통 · 360ms 초과 워밍업 필요!</li>
+    </ul>
+    <p style="margin-top:8px;font-size:12px;color:#94a3b8;">모바일 터치 지연(약 30~60ms)을 감안해 같은 기기끼리 비교하면 더 정확합니다. 최고 기록은 브라우저에만 저장됩니다.</p>
   </section>
 </div>
 
+<div class="modal hidden" id="helpModal" onclick="if(event.target===this)toggleHelp(false)">
+  <div class="mcard">
+    <h3>⚡ 반응속도 테스트 방법</h3>
+    <ul>
+      <li>파란 화면을 눌러 시작하면 빨간 대기 화면이 나옵니다.</li>
+      <li>잠시 뒤 화면이 <b>초록색</b>으로 바뀌면 바로 누르세요!</li>
+      <li>총 <b>5라운드 평균</b>으로 등급을 매기고 최고 기록을 저장합니다.</li>
+      <li>게임이 끝나면 <b>결과 공유하기</b>로 친구와 기록을 겨뤄 보세요.</li>
+    </ul>
+    <button onclick="toggleHelp(false)">확인, 시작해 볼게요!</button>
+  </div>
+</div>
+
 <script>
+function toggleHelp(open) {
+  document.getElementById("helpModal").classList.toggle("hidden", !open);
+}
 const KEY = "mg_react_best", TOTAL = 5;
 let state = "idle", timer = null, startT = 0, times = [];
 const pad = document.getElementById("pad"), pTitle = document.getElementById("pTitle"), pSub = document.getElementById("pSub");

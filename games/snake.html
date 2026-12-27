@@ -24,6 +24,16 @@
   .b-start { background:#22c55e; color:#052e16; }
   .dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; margin-top:4px; }
   .dpad button { background:#1e293b; color:#f8fafc; border:1px solid #334155; font-size:18px; padding:12px; }
+  .guide { width:100%; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px 18px; font-size:13px; color:#cbd5e1; line-height:1.65; }
+  .guide h2 { font-size:15px; font-weight:800; color:#f8fafc; margin-bottom:6px; }
+  .guide ul { padding-left:18px; display:flex; flex-direction:column; gap:4px; }
+  .b-help { background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,.72); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal.hidden { display:none; }
+  .mcard { max-width:420px; width:100%; background:#1e293b; border:1px solid #475569; border-radius:18px; padding:22px; color:#f8fafc; display:flex; flex-direction:column; gap:12px; }
+  .mcard h3 { font-size:18px; font-weight:900; }
+  .mcard ul { padding-left:18px; font-size:14px; color:#cbd5e1; line-height:1.65; display:flex; flex-direction:column; gap:4px; }
+  .mcard button { background:#22c55e; color:#052e16; width:100%; }
 </style>
 </head>
 <body>
@@ -33,6 +43,7 @@
     <a href="reaction.html">⚡ 반응속도</a>
     <a href="2048.html">🧩 2048</a>
     <a href="snake.html" class="on">🐍 스네이크</a>
+    <button class="b-help" onclick="toggleHelp(true)">❓ 게임 방법</button>
   </nav>
 
   <h1 style="font-size:26px;font-weight:900;">🐍 스네이크 (지렁이)</h1>
@@ -51,9 +62,35 @@
     <div></div><button onclick="setDir(0,-1)">↑</button><div></div>
     <button onclick="setDir(-1,0)">←</button><button onclick="setDir(0,1)">↓</button><button onclick="setDir(1,0)">→</button>
   </div>
+
+  <section class="guide">
+    <h2>🐍 게임 방법 & 팁</h2>
+    <ul>
+      <li><b>조작:</b> PC는 방향키, 모바일은 아래 방향 버튼을 눌러 방향을 바꿉니다.</li>
+      <li>빨간 먹이를 먹을 때마다 점수가 <b>+10점</b> 오르고 몸이 한 칸씩 길어집니다.</li>
+      <li>40점마다 속도가 빨라지며(최대 Lv 8), 진행 방향의 정반대로는 꺾을 수 없습니다.</li>
+      <li><b>종료 조건:</b> 벽이나 자신의 몸에 부딪히면 게임 오버! 가장자리를 따라 크게 돌면 오래 버틸 수 있습니다.</li>
+    </ul>
+  </section>
+</div>
+
+<div class="modal hidden" id="helpModal" onclick="if(event.target===this)toggleHelp(false)">
+  <div class="mcard">
+    <h3>🐍 스네이크 게임 방법</h3>
+    <ul>
+      <li><b>▶ 게임 시작</b>을 눌러 출발한 뒤, 방향키나 하단 버튼으로 조작하세요.</li>
+      <li>빨간 먹이를 먹으면 <b>점수 +10</b>, 몸 길이가 길어집니다.</li>
+      <li>40점마다 속도가 점점 빨라져 스릴이 올라갑니다!</li>
+      <li><b>벽이나 내 몸</b>에 닿지 않게 조심하며 최고 점수에 도전해 보세요.</li>
+    </ul>
+    <button onclick="toggleHelp(false)">확인, 시작해 볼게요!</button>
+  </div>
 </div>
 
 <script>
+function toggleHelp(open) {
+  document.getElementById("helpModal").classList.toggle("hidden", !open);
+}
 const KEY = "mg_snake_best", N = 20, SZ = 20;
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let snake = [], dir = {x:1,y:0}, nextDir = {x:1,y:0}, food = {x:14,y:10};

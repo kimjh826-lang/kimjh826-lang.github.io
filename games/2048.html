@@ -31,6 +31,16 @@
   .msg { text-align:center; font-size:14px; font-weight:700; color:#fbbf24; min-height:20px; }
   .dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; }
   .dpad button { background:#1e293b; color:#f8fafc; border:1px solid #334155; font-size:18px; padding:12px; }
+  .guide { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px 18px; font-size:13px; color:#cbd5e1; line-height:1.65; }
+  .guide h2 { font-size:15px; font-weight:800; color:#f8fafc; margin-bottom:6px; }
+  .guide ul { padding-left:18px; display:flex; flex-direction:column; gap:4px; }
+  .b-help { background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,.72); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal.hidden { display:none; }
+  .mcard { max-width:420px; width:100%; background:#1e293b; border:1px solid #475569; border-radius:18px; padding:22px; color:#f8fafc; display:flex; flex-direction:column; gap:12px; }
+  .mcard h3 { font-size:18px; font-weight:900; }
+  .mcard ul { padding-left:18px; font-size:14px; color:#cbd5e1; line-height:1.65; display:flex; flex-direction:column; gap:4px; }
+  .mcard button { background:#38bdf8; color:#0f172a; width:100%; }
 </style>
 </head>
 <body>
@@ -40,6 +50,7 @@
     <a href="reaction.html">⚡ 반응속도</a>
     <a href="2048.html" class="on">🧩 2048</a>
     <a href="snake.html">🐍 스네이크</a>
+    <button class="b-help" onclick="toggleHelp(true)">❓ 게임 방법</button>
   </nav>
 
   <div class="head">
@@ -65,9 +76,35 @@
     <div></div><button onclick="move('up')">↑</button><div></div>
     <button onclick="move('left')">←</button><button onclick="move('down')">↓</button><button onclick="move('right')">→</button>
   </div>
+
+  <section class="guide">
+    <h2>🧩 게임 방법 & 고득점 팁</h2>
+    <ul>
+      <li><b>조작:</b> PC는 방향키, 모바일은 보드 위 스와이프 또는 아래 방향 버튼을 누르세요.</li>
+      <li>같은 숫자의 타일이 부딪히면 하나로 합쳐져 <b>2배 숫자</b>가 됩니다 (2→4→8→…→2048).</li>
+      <li>한 번 움직일 때마다 빈 칸에 2 또는 4가 새로 생기며, 더 이상 움직일 칸이 없으면 종료됩니다.</li>
+      <li><b>꿀팁:</b> 가장 큰 숫자를 <b>한쪽 구석</b>에 고정해 두고 한두 방향으로만 모으면 2048 달성이 훨씬 쉬워집니다. 실수했을 땐 <b>↩ 되돌리기</b>를 활용해 보세요!</li>
+    </ul>
+  </section>
+</div>
+
+<div class="modal hidden" id="helpModal" onclick="if(event.target===this)toggleHelp(false)">
+  <div class="mcard">
+    <h3>🧩 2048 숫자 퍼즐 방법</h3>
+    <ul>
+      <li>방향키·스와이프·하단 버튼으로 모든 타일을 한쪽으로 밀어 주세요.</li>
+      <li><b>같은 숫자</b>끼리 만나면 합쳐지며 점수가 올라갑니다.</li>
+      <li>목표는 <b>2048 타일</b> 만들기! 달성 후에도 최고 점수에 계속 도전할 수 있어요.</li>
+      <li>가장 큰 타일을 한 모서리에 몰아 두는 것이 핵심 공략입니다.</li>
+    </ul>
+    <button onclick="toggleHelp(false)">확인, 플레이할게요!</button>
+  </div>
 </div>
 
 <script>
+function toggleHelp(open) {
+  document.getElementById("helpModal").classList.toggle("hidden", !open);
+}
 const KEY = "mg_2048_best";
 let grid = [], score = 0, prev = null, best = Number(localStorage.getItem(KEY) || 0);
 
